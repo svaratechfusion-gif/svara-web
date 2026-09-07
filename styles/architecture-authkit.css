@@ -306,16 +306,64 @@
 /* The reference's signature surface: nearly opaque midnight with the three-layer
    frosted shadow stack. Hover lifts a plate out of the stack. */
 
+/* ONE AXIS. This was a two-column grid above 1000px, which put Layer 01 beside
+   Layer 02 and Layer 03 beside Layer 04 — so the reader scanned left-right-down
+   through something whose entire meaning is bottom-to-top order. A stack laid out
+   as a grid is not a stack; it is eight cards that happen to be numbered.
+
+   Single column, with a spine threading the plates so each layer visibly feeds
+   the next. The plates already resolve in order as the section scrolls (see
+   AkStack.vue) — that motion only reads as ASSEMBLY once the axis is singular. */
 .architecture-page .ak-stack__list {
-  display: grid;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
+  /* Capped, not full-bleed. One column across 1120px left each plate's copy
+     using barely half its width, which reads as emptiness rather than space —
+     the two-column grid had at least been hiding that. 60rem keeps the layer
+     name, its input/output pair and its tags on a sane measure. */
+  max-width: 60rem;
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 34px;
   list-style: none;
 }
-@media (min-width: 1000px) { .architecture-page .ak-stack__list { grid-template-columns: repeat(2, 1fr); } }
+
+/* The spine. It fills as the stack resolves, so the connection between layers is
+   drawn rather than implied — the audit's "lines should form relationships". */
+.architecture-page .ak-stack__list::before {
+  content: "";
+  position: absolute;
+  left: 11px; top: 8px; bottom: 8px; width: 1px;
+  background: linear-gradient(
+    to bottom,
+    var(--ak-hairline-strong) 0%,
+    var(--ak-hairline-strong) calc(var(--ak-assembled, 0) * 100%),
+    var(--ak-hairline) calc(var(--ak-assembled, 0) * 100%),
+    var(--ak-hairline) 100%
+  );
+}
+
+/* Each plate's own node on the spine — filled once that layer has resolved. */
+.architecture-page .ak-plate::before {
+  content: "";
+  position: absolute;
+  left: -28px; top: 38px;
+  width: 9px; height: 9px; border-radius: 50%;
+  border: 1px solid var(--ak-hairline-strong);
+  background: rgba(5, 6, 15, 0.97);
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+.architecture-page .ak-plate.is-resolved::before { background: var(--ak-ice); border-color: var(--ak-ice); }
+.architecture-page .ak-plate.is-active::before { background: var(--ak-accent, #4d7cff); border-color: var(--ak-accent, #4d7cff); }
+
+@media (max-width: 640px) {
+  .architecture-page .ak-stack__list { padding-left: 26px; }
+  .architecture-page .ak-plate::before { left: -22px; top: 30px; }
+}
 
 .architecture-page .ak-plate {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 20px;

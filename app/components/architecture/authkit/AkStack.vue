@@ -15,6 +15,9 @@ import AkHead from './AkHead.vue'
 
 // MOTION: the eight plates resolve in order as the stack scrolls — the plate the
 // scroll has reached carries the lit edge, the ones behind it stay resolved.
+// `progress` is also published to CSS as --ak-assembled, which fills the spine
+// threading the plates, so the stack visibly ASSEMBLES rather than each plate
+// lighting up independently.
 const list = ref<HTMLElement | null>(null)
 const { progress } = useScrollScrub(list, { start: 'top 76%', end: 'bottom 70%' })
 const reached = computed(() => progress.value * AK_LAYERS.length)
@@ -25,7 +28,7 @@ const reached = computed(() => progress.value * AK_LAYERS.length)
     <div class="ak-wrap">
       <AkHead :eyebrow="AK_REFERENCE.eyebrow" :headline="AK_REFERENCE.headline" :body="AK_REFERENCE.body" />
 
-      <ol ref="list" class="ak-stack__list">
+      <ol ref="list" class="ak-stack__list" :style="{ '--ak-assembled': progress }">
         <li
           v-for="(l, i) in AK_LAYERS" :key="l.n"
           class="ak-plate"
