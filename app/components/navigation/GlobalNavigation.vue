@@ -520,7 +520,10 @@ watch(() => route.fullPath, () => { if (open.value) closeMenu() })
 }
 .gnav__link {
   position: relative;
-  display: inline-block;
+  /* inline-flex + a 40px floor: sixteen of the site's sub-40px targets are in
+     this menu, on every route. */
+  display: inline-flex; align-items: center;
+  min-height: 40px;
   padding: 2px 4px;
   font-family: var(--font-sans);
   /* height-aware so the full list stays inside the viewport and centered;
@@ -560,6 +563,9 @@ watch(() => route.fullPath, () => { if (open.value) closeMenu() })
   gap: 22px;
 }
 .gnav__social {
+  /* Icon-only links: without a floor these are the icon's own size. */
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 40px; min-height: 40px;
   color: #64748b;
   transition: color 200ms var(--ease-smooth), transform 200ms var(--ease-smooth);
   line-height: 0;

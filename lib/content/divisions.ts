@@ -50,6 +50,51 @@ export function hasNarrative(d: DivisionDetail): boolean {
   return d.intro.length > 0
 }
 
+/**
+ * WHERE EACH DIVISION SITS IN THE SYSTEM.
+ *
+ * Coordinates in a 0→1 box, used by every surface that draws the divisions as a
+ * map rather than a grid (the homepage summary and the /divisions architecture).
+ * They live here, with the content, because they are DERIVED FROM IT — from the
+ * taglines below, not from layout convenience:
+ *
+ *   05 "One intelligence layer. Every system connected."  → the centre. It is
+ *      the only division whose stated job is connecting the others.
+ *   01 "sees, understands and acts"                       → perception, upper left
+ *   03 "Test before you build. Decide before you act."    → prediction, upper right
+ *   02 "the operational backbone"                         → operations, lower left
+ *   04 "Engineering the technology you need next"         → build, lower right
+ *   06 "Growth is not a campaign. It is a system."        → the outcome, at the edge
+ *
+ * Perception and prediction sit above the orchestration layer because they feed
+ * it; software and engineering below because it drives them; growth outside the
+ * loop because it is what the loop produces. Change a tagline and this should be
+ * revisited — that coupling is the point.
+ */
+export interface DivisionPlace { x: number, y: number, centre?: boolean }
+export const DIVISION_PLACE: Record<string, DivisionPlace> = {
+  'autonomous-intelligence': { x: 0.19, y: 0.17 },
+  'simulation': { x: 0.68, y: 0.14 },
+  'intelligence-platform': { x: 0.44, y: 0.47, centre: true },
+  'enterprise-software': { x: 0.15, y: 0.78 },
+  'digital-engineering': { x: 0.63, y: 0.83 },
+  'digital-growth': { x: 0.88, y: 0.50 },
+}
+
+/**
+ * What connects to what. Every edge is a claim the taglines already make, so the
+ * diagram cannot say something the copy does not.
+ */
+export interface DivisionLink { from: string, to: string, kind: 'derives' | 'informs', strength: number }
+export const DIVISION_LINKS: DivisionLink[] = [
+  { from: 'autonomous-intelligence', to: 'intelligence-platform', kind: 'derives', strength: 0.9 },
+  { from: 'simulation', to: 'intelligence-platform', kind: 'derives', strength: 0.8 },
+  { from: 'intelligence-platform', to: 'enterprise-software', kind: 'informs', strength: 0.75 },
+  { from: 'intelligence-platform', to: 'digital-engineering', kind: 'informs', strength: 0.75 },
+  { from: 'intelligence-platform', to: 'digital-growth', kind: 'derives', strength: 0.65 },
+  { from: 'autonomous-intelligence', to: 'simulation', kind: 'informs', strength: 0.5 },
+]
+
 export const divisionDetails: DivisionDetail[] = [
   {
     slug: 'autonomous-intelligence',

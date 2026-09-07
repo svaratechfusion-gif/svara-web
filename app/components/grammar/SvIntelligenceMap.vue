@@ -160,17 +160,29 @@ const paths = computed(() => props.edges.flatMap((e) => {
 }
 .gmap__node {
   position: relative;
-  /* THE FLOOR IS 0.55, NOT 0. These nodes are real content with real links, and
-     a scroll-driven reveal must never be the thing that decides whether copy is
-     readable — if progress stalls, or the element never crosses the way the
-     maths expects, the reader still gets six legible divisions. The reveal is an
-     accent on top of legible content, not a gate in front of it. */
-  opacity: calc(0.55 + 0.45 * var(--on, 1));
-  transform: translateY(calc((1 - var(--on, 1)) * 0.6rem));
-  transition: opacity 500ms linear, transform 500ms cubic-bezier(0.33, 1, 0.68, 1);
+  /* ON THE SPINE, THE REVEAL DOES NOT TOUCH OPACITY AT ALL.
+     These are real names with real links, read on a phone over a moving ground
+     (a halftone field on /divisions, a particle head on the homepage). Dimming
+     them to announce arrival trades legibility for an effect, and on that ground
+     the trade is visibly bad. The rise alone carries the arrival; the copy is
+     full strength from the first frame. The map layout below re-introduces the
+     opacity ramp, where each node has its own scrim to be read against. */
+  transform: translateY(calc((1 - var(--on, 1)) * 0.5rem));
+  transition: transform 500ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 .gmap__hit {
   display: flex; align-items: baseline; gap: 0.75rem;
+  /* A node is a real link. 44px is the touch floor; the spine's own gap keeps
+     the rows from looking padded when the label is short. */
+  min-height: 44px;
+  /* THE SPINE TAKES THE SAME SCRIM AS THE MAP. Both /divisions and the homepage
+     float this over a busy ground — a halftone field and a particle head — and
+     without a backing the copy sits directly on moving texture. The token
+     defaults to transparent, so a page on a calm ground is unaffected. */
+  padding: 0.5rem 0.7rem;
+  margin-left: -0.7rem;
+  background: var(--gmap-node-bg, transparent);
+  border-radius: 2px;
   text-decoration: none; color: inherit;
 }
 .gmap__dot {
@@ -204,7 +216,11 @@ const paths = computed(() => props.edges.flatMap((e) => {
   }
   .gmap__node {
     position: absolute; left: var(--x); top: var(--y);
+    /* The ramp belongs here: a node in the map has its own scrim behind it, so
+       dimming reads as depth rather than as unreadable copy. Floored at 0.55. */
+    opacity: calc(0.55 + 0.45 * var(--on, 1));
     transform: translate(-50%, -50%) scale(calc(0.96 + 0.04 * var(--on, 1)));
+    transition: opacity 500ms linear, transform 500ms cubic-bezier(0.33, 1, 0.68, 1);
     max-width: 15rem;
   }
   .gmap__hit {

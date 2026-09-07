@@ -20,7 +20,7 @@ import {
   homeSection05, homeSection06, homeSection07,
 } from './home'
 import { platformContent } from './platform'
-import { divisionDetails } from './divisions'
+import { divisionDetails, DIVISION_PLACE, DIVISION_LINKS } from './divisions'
 import { SVARA_OS } from '~/utils/svara-os'
 
 export interface HeadingParts { faded: string, bold: string }
@@ -126,34 +126,6 @@ export const dxPlatforms = {
    "Enterprise Software", "Simulation" and so on — which are not what any division
    is called. divisionDetails is what /divisions renders, so its titles, order,
    numbering and artwork are used verbatim and the prose list is left to the prose. */
-/**
- * WHERE EACH DIVISION SITS IN THE SYSTEM.
- *
- * The homepage renders these as a map rather than a grid, so these coordinates
- * are information and have to be defensible. They come from the divisions' own
- * taglines, not from layout convenience:
- *
- *   05 "One intelligence layer. Every system connected."  → the centre. It is
- *      the only division whose stated job is connecting the others.
- *   01 "sees, understands and acts"                       → perception, upper left
- *   03 "Test before you build. Decide before you act."    → prediction, upper right
- *   02 "the operational backbone"                         → operations, lower left
- *   04 "Engineering the technology you need next"         → build, lower right
- *   06 "Growth is not a campaign. It is a system."        → the outcome, at the edge
- *
- * Perception and prediction sit above the orchestration layer because they feed
- * it; software and engineering sit below because it drives them. Growth sits
- * outside the loop because it is what the loop produces.
- */
-const DIVISION_PLACE: Record<string, { x: number, y: number, centre?: boolean }> = {
-  'autonomous-intelligence': { x: 0.19, y: 0.17 },
-  'simulation': { x: 0.68, y: 0.14 },
-  'intelligence-platform': { x: 0.44, y: 0.47, centre: true },
-  'enterprise-software': { x: 0.15, y: 0.78 },
-  'digital-engineering': { x: 0.63, y: 0.83 },
-  'digital-growth': { x: 0.88, y: 0.50 },
-}
-
 export const dxDivisions = {
   heading: { faded: 'Built Around Six', bold: 'Specialized Technology Divisions' } as HeadingParts,
   description: homeSection04.teaser,
@@ -173,14 +145,8 @@ export const dxDivisions = {
     ...(DIVISION_PLACE[d.slug] ?? { x: 0.5, y: 0.5 }),
   })),
   /** What connects to what. Every edge is a claim the taglines already make. */
-  mapEdges: [
-    { from: 'autonomous-intelligence', to: 'intelligence-platform', kind: 'derives' as const, strength: 0.9 },
-    { from: 'simulation', to: 'intelligence-platform', kind: 'derives' as const, strength: 0.8 },
-    { from: 'intelligence-platform', to: 'enterprise-software', kind: 'informs' as const, strength: 0.75 },
-    { from: 'intelligence-platform', to: 'digital-engineering', kind: 'informs' as const, strength: 0.75 },
-    { from: 'intelligence-platform', to: 'digital-growth', kind: 'derives' as const, strength: 0.65 },
-    { from: 'autonomous-intelligence', to: 'simulation', kind: 'informs' as const, strength: 0.5 },
-  ],
+  /** Shared with /divisions — see DIVISION_LINKS in lib/content/divisions.ts. */
+  mapEdges: DIVISION_LINKS,
 }
 
 /* ── 05 · INDUSTRIES ─────────────────────────────────────────────────────── */

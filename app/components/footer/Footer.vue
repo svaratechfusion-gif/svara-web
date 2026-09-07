@@ -357,6 +357,11 @@ const year = new Date().getFullYear()
 .gf__link {
   position: relative;
   display: inline-flex; align-items: center; gap: 9px;
+  /* 40px touch floor. These are nineteen sub-40px targets on EVERY route — the
+     largest single block of them on the site — so this one rule lifts all
+     thirteen pages. Padding grows the hit area; the type is untouched, and the
+     lists already sit on a gap large enough to absorb it. */
+  min-height: 40px; padding-block: 2px;
   font-size: var(--type-small); color: var(--footer-text); text-decoration: none;
   transition: color 250ms var(--ease-smooth);
 }

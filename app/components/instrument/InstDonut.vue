@@ -114,7 +114,10 @@ const hotArc = computed(() => (hot.value === null ? null : arcs.value[hot.value]
 
 .idn__legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
 .idn__legend li { display: block; }
-.idn__row { width: 100%; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 2px 4px; margin-inline: -4px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; border-radius: 2px; transition: background 160ms var(--ease-out, ease-out); }
+/* 40px minimum: these legend rows are real buttons (they scrub the donut), and
+   at 2px padding they were 24 sub-40px touch targets on /divisions alone. The
+   row's visual density is unchanged — the padding grows, the type does not. */
+.idn__row { width: 100%; min-height: 40px; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 4px; margin-inline: -4px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; border-radius: 2px; transition: background 160ms var(--ease-out, ease-out); }
 .idn__row.is-hot { background: color-mix(in srgb, var(--sig) 14%, transparent); }
 .idn__row:focus-visible { outline: 1px solid var(--sig); outline-offset: 1px; }
 .idn__key { width: 8px; height: 8px; border-radius: 1px; background: var(--sig); }

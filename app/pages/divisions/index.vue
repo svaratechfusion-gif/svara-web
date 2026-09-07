@@ -18,6 +18,7 @@ import { onMounted } from 'vue'
 // The superseded hero (`experience/DivHero.vue`) and its atmosphere layer are
 // left in place, unused.
 import DivCta from '~/components/divisions/experience/DivCta.vue'
+import DivArchitecture from '~/components/divisions/DivArchitecture.vue'
 import DivShowcase from '~/components/divisions/experience/DivShowcase.vue'
 import DivToProducts from '~/components/divisions/experience/DivToProducts.vue'
 import DivUnify from '~/components/divisions/experience/DivUnify.vue'
@@ -82,6 +83,9 @@ useStructuredData({
          their transparent ground — the site's fixed-background / flowing-content
          model. `styles/divisions-halftone.css` flips their ink and surfaces. -->
     <div class="svara-home divisions-page__body">
+      <!-- The architecture first: the whole system in one screen, before the
+           reader descends into six chapters of detail. -->
+      <DivArchitecture />
       <DivShowcase />
       <DivToProducts />
       <DivUnify />

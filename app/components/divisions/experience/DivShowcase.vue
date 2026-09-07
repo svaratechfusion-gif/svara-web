@@ -457,7 +457,7 @@ onBeforeUnmount(() => observer?.disconnect())
 .dsw__index { position: sticky; top: 108px; align-self: start; z-index: 20; }
 .dsw__index-label { display: block; padding: 0 8px 10px; color: var(--ink-muted); }
 .dsw__index ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.dsw__ix { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) 6px; align-items: center; gap: 9px; width: 100%; padding: 9px 8px; border: 0; background: transparent; color: var(--ink-secondary); cursor: pointer; text-align: left; border-left: 1px solid transparent; transition: color var(--motion-fast) var(--ease-smooth), border-color var(--motion-fast); }
+.dsw__ix { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) 6px; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 9px 8px; border: 0; background: transparent; color: var(--ink-secondary); cursor: pointer; text-align: left; border-left: 1px solid transparent; transition: color var(--motion-fast) var(--ease-smooth), border-color var(--motion-fast); }
 .dsw__ix-n { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; color: var(--ink-muted); }
 .dsw__ix-name { min-width: 0; font-size: 10.5px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; }
 .dsw__ix-dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; transition: background var(--motion-fast) var(--ease-smooth); }
@@ -539,6 +539,27 @@ onBeforeUnmount(() => observer?.disconnect())
 .dchap__tags-sep { margin: 0 8px; color: var(--sig); opacity: 0.7; }
 
 /* ── the intelligence surface ─────────────────────────────────────────────── */
+/* ══ THE INSTRUMENT DASHBOARD IS DESKTOP-ONLY ═══════════════════════════════
+   Six of these stacked made /divisions 11,704px tall at 390px — fourteen
+   viewport-heights, and the single largest reason the page read as a shrunk
+   desktop. They are dense analytical surfaces built for a wide track: a trend
+   with a hatched forecast, a composition donut with a four-row legend, a metric
+   rail with sparklines. At 390px each one becomes a tall slab of 10px type that
+   nobody reads and everybody scrolls past.
+
+   Hiding them costs no information. The instrument data on this page is
+   REPRESENTATIONAL — illustration of the kind of telemetry a division produces,
+   not live figures — and every fact the reader needs is in the chapter's own
+   copy, its tags and its render above. What the phone gets instead is the
+   architecture map at the top of the page, which is the thing the dashboards
+   were never able to say.
+
+   `display: none` rather than a media query on the container so the whole
+   subtree, including its charts' work, is skipped. */
+@media (max-width: 999px) {
+  .dinst { display: none; }
+}
+
 .dinst {
   position: relative;
   background: linear-gradient(158deg, rgba(255,255,255,0.62), rgba(255,255,255,0.4));
