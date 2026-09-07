@@ -74,8 +74,12 @@ const paths = computed(() => props.edges.map((e, i) => {
     focusable="false"
   >
     <g>
+      <!-- CONNECT, not reveal. A relationship forms by being DRAWN — a line that
+           fades in is just a line appearing, which says nothing about the two
+           things at its ends. See lib/motion/verbs.ts. -->
       <path
-        v-for="p in paths" :key="p.key" :d="p.d" :stroke-width="p.width"
+        v-for="(p, i) in paths" :key="p.key" v-verb:connect="{ delay: i * 0.06 }"
+        :d="p.d" :stroke-width="p.width"
         class="grel__edge" :class="[`grel__edge--${p.kind}`, { 'is-inferred': p.inferred }]"
       >
         <title v-if="p.label">{{ p.label }}</title>

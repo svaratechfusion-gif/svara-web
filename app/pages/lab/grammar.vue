@@ -16,6 +16,7 @@ import SvRelationship from '~/components/grammar/SvRelationship.vue'
 import SvProjection from '~/components/grammar/SvProjection.vue'
 import SvMaterialization from '~/components/grammar/SvMaterialization.vue'
 import SvLattice from '~/components/grammar/SvLattice.vue'
+import { VERBS } from '~~/lib/motion/verbs'
 
 definePageMeta({ layout: false })
 useSeoMeta({ robots: 'noindex, nofollow' })
@@ -103,6 +104,25 @@ const ENTRIES = [
       </li>
     </ol>
 
+    <section class="gl-verbs">
+      <h2 class="gl-verbs-h">Motion verbs</h2>
+      <p class="gl-verbs-lede">
+        The grammar says what a thing is; these say what a movement means. They are
+        not seven presets of the same fade — three of them do not act on the element
+        at all. Choosing one forces you to state what the motion communicates.
+      </p>
+      <dl class="gl-verbs-list">
+        <div v-for="(v, name) in VERBS" :key="name" class="gl-verb">
+          <dt><code>v-verb:{{ name }}</code></dt>
+          <dd>
+            <span class="gl-verb-says">{{ v.says }}</span>
+            <span class="gl-verb-tech">{{ v.trigger }} · acts on {{ v.scope }}{{ v.continuous ? ' · continuous' : '' }}</span>
+            <span class="gl-verb-misuse">Misused as: {{ v.misuse }}</span>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
     <footer class="gl-foot">
       <p>
         Mount <code>&lt;GrammarStage /&gt;</code> once per page that uses Resonance,
@@ -149,6 +169,18 @@ const ENTRIES = [
 .gl-demo { min-width: 0; }
 .gl-signals { display: flex; flex-direction: column; gap: 0.9rem; }
 .gl-row { display: grid; grid-template-columns: 7rem 1fr; align-items: center; gap: 0.75rem; font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7688; }
+
+.gl-verbs { max-width: 62rem; margin: 5rem auto 0; position: relative; z-index: 1; border-top: 1px solid #c6ced9; padding-top: 2.5rem; }
+.gl-verbs-h { margin: 0 0 0.75rem; font-size: 1.5rem; font-weight: 400; letter-spacing: -0.02em; }
+.gl-verbs-lede { margin: 0 0 2rem; max-width: 42rem; line-height: 1.6; color: #3c4655; }
+.gl-verbs-list { margin: 0; display: flex; flex-direction: column; gap: 1.25rem; }
+.gl-verb { display: grid; grid-template-columns: 1fr; gap: 0.4rem; border-top: 1px solid #d9e0e8; padding-top: 1rem; }
+@media (min-width: 760px) { .gl-verb { grid-template-columns: 12rem 1fr; gap: 1.5rem; } }
+.gl-verb dt code { font-size: 0.82rem; background: #dfe4ff; color: #1b3bff; padding: 0.15em 0.4em; border-radius: 2px; }
+.gl-verb dd { margin: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.gl-verb-says { font-size: 1rem; }
+.gl-verb-tech { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: #1b3bff; }
+.gl-verb-misuse { font-size: 0.82rem; color: #6b7688; }
 
 .gl-foot { max-width: 46rem; margin: 4rem auto 0; padding-top: 1.5rem; border-top: 2px solid #0d1420; position: relative; z-index: 1; font-size: 0.85rem; line-height: 1.7; color: #3c4655; }
 .gl-foot code { background: #e6eaef; padding: 0.1em 0.35em; border-radius: 2px; }
