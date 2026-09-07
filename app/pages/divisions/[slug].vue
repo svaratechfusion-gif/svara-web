@@ -92,7 +92,7 @@ useStructuredData({
           <a
             class="dpg-hud__art"
             data-parallax-frame
-            :href="`/images/divisions/${d.img}.png`"
+            :href="`/images/divisions/${d.img}.webp`"
             target="_blank"
             rel="noopener"
             :aria-label="`${d.title} — open the full-resolution render in a new tab`"
@@ -101,7 +101,7 @@ useStructuredData({
               <source :srcset="`/images/divisions/${d.img}.webp`" type="image/webp">
               <img
                 data-parallax="0.12"
-                :src="`/images/divisions/${d.img}.png`"
+                :src="`/images/divisions/${d.img}.webp`"
                 :alt="`${d.title} — SVARA division render`"
                 width="1672"
                 height="941"

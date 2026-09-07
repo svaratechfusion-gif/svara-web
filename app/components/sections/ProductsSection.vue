@@ -20,18 +20,18 @@ interface Product {
 
 const PRODUCTS: Product[] = [
   // — Observe —
-  { id: 'vision-ai', name: 'Vision AI', category: 'Observe', asset: '/images/ecosystem/vision-ai.png', to: '/products/vision-ai' },
-  { id: 'drone-ai', name: 'Drone AI', category: 'Observe', asset: '/images/ecosystem/drone-ai.png', to: '/products/drone-ai' },
-  { id: 'edge-ai', name: 'Edge AI', category: 'Observe', asset: '/images/ecosystem/edgeai.png', to: '/products/edge-ai' },
+  { id: 'vision-ai', name: 'Vision AI', category: 'Observe', asset: '/images/ecosystem/vision-ai.webp', to: '/products/vision-ai' },
+  { id: 'drone-ai', name: 'Drone AI', category: 'Observe', asset: '/images/ecosystem/drone-ai.webp', to: '/products/drone-ai' },
+  { id: 'edge-ai', name: 'Edge AI', category: 'Observe', asset: '/images/ecosystem/edgeai.webp', to: '/products/edge-ai' },
   // — Think —
-  { id: 'generative-ai', name: 'Generative AI', category: 'Think', asset: '/images/ecosystem/generative-ai.png', to: '/products' },
-  { id: 'ai-agents', name: 'AI Agents', category: 'Think', asset: '/images/ecosystem/ai-agents.png', to: '/products/ai-agents' },
-  { id: 'one-ai-os', name: 'One AI OS', category: 'Think', asset: '/images/ecosystem/one-ai-os.png', to: '/products/ai-os' },
-  { id: 'digital-twin', name: 'Digital Twin', category: 'Think', asset: '/images/ecosystem/digital-twin.png', to: '/products/digital-twin' },
+  { id: 'generative-ai', name: 'Generative AI', category: 'Think', asset: '/images/ecosystem/generative-ai.webp', to: '/products' },
+  { id: 'ai-agents', name: 'AI Agents', category: 'Think', asset: '/images/ecosystem/ai-agents.webp', to: '/products/ai-agents' },
+  { id: 'one-ai-os', name: 'One AI OS', category: 'Think', asset: '/images/ecosystem/one-ai-os.webp', to: '/products/ai-os' },
+  { id: 'digital-twin', name: 'Digital Twin', category: 'Think', asset: '/images/ecosystem/digital-twin.webp', to: '/products/digital-twin' },
   // — Act —
-  { id: 'business-cloud', name: 'Business Cloud', category: 'Act', asset: '/images/ecosystem/business-cloud.png', to: '/products/business-cloud' },
-  { id: 'digital-engineering', name: 'Digital Engineering', category: 'Act', asset: '/images/ecosystem/digital-engineering.png', to: '/products' },
-  { id: 'growth-intelligence', name: 'Growth Intelligence', category: 'Act', asset: '/images/ecosystem/growth-intelligence.png', to: '/products' },
+  { id: 'business-cloud', name: 'Business Cloud', category: 'Act', asset: '/images/ecosystem/business-cloud.webp', to: '/products/business-cloud' },
+  { id: 'digital-engineering', name: 'Digital Engineering', category: 'Act', asset: '/images/ecosystem/digital-engineering.webp', to: '/products' },
+  { id: 'growth-intelligence', name: 'Growth Intelligence', category: 'Act', asset: '/images/ecosystem/growth-intelligence.webp', to: '/products' },
 ]
 
 const N = PRODUCTS.length

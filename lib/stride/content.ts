@@ -41,7 +41,7 @@ export const STRIDE_STATS = {
   label: 'The stack by the numbers',
   brand: 'SVARA',
   /** A real SVARA product visual, not stock photography. */
-  image: `${IMG}/edge-ai.png`,
+  image: `${IMG}/edge-ai.webp`,
   platforms: {
     value: String(SVARA_OS.length),
     desc: 'Flagship platforms engineered on one shared AI backbone.',
@@ -149,7 +149,7 @@ export const STRIDE_PRODUCT = {
   heading: `What is ${aios.short}?`,
   cta: 'Explore the platform',
   ctaTo: aios.to,
-  image: `${IMG}/crm.png`,
+  image: `${IMG}/crm.webp`,
   cards: [
     {
       title: aios.tagline,

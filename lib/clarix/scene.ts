@@ -15,10 +15,11 @@
  * > site has a single authoritative Lenis (app/plugins/lenis.client.ts) that
  * > owns the scroll position, so this engine never touches Lenis and never
  * > drives scroll — it only READS `window.scrollY`. It does keep its own
- * > requestAnimationFrame for rendering; see the loop at the bottom.
+ * > driven by the shared ticker via lib/gl/engine; see the driver at the bottom.
  */
 
 import * as THREE from 'three'
+import { createManagedRenderer, driveScene } from '~~/lib/gl/engine'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
@@ -83,15 +84,22 @@ export function createClarixScene(options: ClarixOptions): ClarixHandle {
   const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000)
   camera.position.set(0, 1, 5)
 
-  const rendererBg = new THREE.WebGLRenderer({ antialias: true })
+  // TWO CONTEXTS, DELIBERATELY. The hero title sits at z-index 2 BETWEEN these
+  // canvases so it reads as embedded in the scene (see ecosystem-clarix.css), and
+  // a DOM layer cannot be sandwiched inside a single canvas. What was wrong here
+  // was never the count — it was that both ran uncapped.
+  //
+  // The background is a soft full-screen gradient: it carries no edges for MSAA
+  // to smooth and no detail that survives a higher pixel ratio, so it renders
+  // without antialiasing at the 'soft' cap. The foreground carries the model and
+  // keeps both.
+  const rendererBg = createManagedRenderer({ antialias: false, quality: 'soft' })
   rendererBg.setSize(window.innerWidth, window.innerHeight)
-  rendererBg.setPixelRatio(window.devicePixelRatio)
   rendererBg.domElement.className = 'clarix-canvas clarix-canvas--bg'
   container.appendChild(rendererBg.domElement)
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  const renderer = createManagedRenderer({ antialias: true, alpha: true })
   renderer.setSize(window.innerWidth, window.innerHeight)
-  renderer.setPixelRatio(window.devicePixelRatio)
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.domElement.className = 'clarix-canvas clarix-canvas--fg'
   container.appendChild(renderer.domElement)
@@ -484,28 +492,27 @@ export function createClarixScene(options: ClarixOptions): ClarixHandle {
     renderer.render(scene, camera)
   }
 
-  // Own rAF rather than gsap.ticker.
+  // Driven by the shared ticker, gated on visibility — see lib/gl/engine.ts.
   //
-  // The site's rule (app/plugins/lenis.client.ts) is that no component may spawn
-  // a competing rAF loop FOR SCROLLING — Lenis owns the scroll position and
-  // ScrollTrigger syncs off its tick. This is a render loop: it reads scrollY,
-  // it never drives it, so it does not compete for that ownership. It also has
-  // to be self-driven in practice — registering on gsap.ticker, the callback
-  // was never invoked on this route (verified: `ticker.add` ran, the frame body
-  // never did), and a WebGL scene that silently stops rendering is not a
-  // failure mode worth inheriting.
-  let rafId = 0
-  const loop = () => {
-    rafId = requestAnimationFrame(loop)
-    frame()
-  }
-  rafId = requestAnimationFrame(loop)
+  // This scene previously ran a private rAF, with a comment recording that
+  // gsap.ticker had been tried and its callback was never invoked on this route.
+  // That observation is respected rather than overruled: driveScene registers on
+  // the shared ticker and watchdogs it, falling back to its own rAF only if no
+  // frame actually arrives. So this route gets the shared tick when it works and
+  // still never goes black if it doesn't.
+  const driver = driveScene({
+    element: container,
+    frame: () => frame(),
+    // The choreography is scroll-driven; a still frame at scroll position 0 is a
+    // correct, complete composition, so reduced motion gets one and stops.
+    reducedMotion: 'still',
+  })
 
   /* ── Teardown ──────────────────────────────────────────────────────────── */
 
   return {
     dispose() {
-      cancelAnimationFrame(rafId)
+      driver.dispose()
       timers.forEach(clearTimeout)
       window.removeEventListener('scroll', readScroll)
       window.removeEventListener('mousemove', handleMouseMove)

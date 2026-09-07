@@ -232,7 +232,7 @@ function togglePlay() {
 }
 
 function crossfadeBg(i: number) {
-  const url = `url("${IMG}/${flagships[i]!.img}.png")`
+  const url = `url("${IMG}/${flagships[i]!.img}.webp")`
   const incoming = bgFlip ? bgAEl.value : bgBEl.value
   const outgoing = bgFlip ? bgBEl.value : bgAEl.value
   if (!incoming || !outgoing) return
@@ -371,7 +371,7 @@ onMounted(async () => {
 
   // seed the first blurred background layer; the next crossfade draws into layer B
   if (bgAEl.value) {
-    bgAEl.value.style.backgroundImage = `url("${IMG}/${flagships[0]!.img}.png")`
+    bgAEl.value.style.backgroundImage = `url("${IMG}/${flagships[0]!.img}.webp")`
     bgAEl.value.style.opacity = '0.1'
   }
   bgFlip = false
@@ -555,7 +555,7 @@ onBeforeUnmount(() => {
                 <div class="fx__float">
                   <img
                     class="fx__img"
-                    :src="`${IMG}/${f.img}.png`"
+                    :src="`${IMG}/${f.img}.webp`"
                     :alt="`${f.name} — SVARA product render`"
                     width="1254"
                     height="1254"

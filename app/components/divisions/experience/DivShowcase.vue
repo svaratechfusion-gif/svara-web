@@ -225,7 +225,7 @@ onBeforeUnmount(() => observer?.disconnect())
                    16:9, uncropped. The dashboard reads it from underneath. -->
               <a
                 class="dchap__art"
-                :href="`/images/divisions/${d.img}.png`"
+                :href="`/images/divisions/${d.img}.webp`"
                 target="_blank"
                 rel="noopener"
                 :aria-label="`${d.headline.join(' ')} — open the full-resolution render in a new tab`"
@@ -234,7 +234,7 @@ onBeforeUnmount(() => observer?.disconnect())
                   <source :srcset="`/images/divisions/${d.img}.webp`" type="image/webp">
                   <img
                     class="dchap__art-img"
-                    :src="`/images/divisions/${d.img}.png`"
+                    :src="`/images/divisions/${d.img}.webp`"
                     :alt="d.imgAlt"
                     width="1672"
                     height="941"

@@ -41,7 +41,7 @@ const BADGES = [
             <picture>
               <source :srcset="`/images/home/recognition/${b.img}.webp`" type="image/webp">
               <img
-                :src="`/images/home/recognition/${b.img}.png`"
+                :src="`/images/home/recognition/${b.img}.webp`"
                 :alt="b.alt"
                 width="720"
                 height="480"

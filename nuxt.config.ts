@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { transformWithEsbuild } from "vite";
+
 import { SITE_URL, ORGANIZATION_NAME, DEFAULT_LOGO } from "./lib/seo/site";
 import { COOKIE_POLICY_VERSION } from "./lib/content/cookies";
 
@@ -55,55 +55,18 @@ export default defineNuxtConfig({
         '~/': fileURLToPath(new URL('./app/', import.meta.url)),
       },
     },
-    // Keep the React control-room and renderer runtimes out of Vue's JSX
-    // transform. Nuxt's JSX plugin otherwise turns React children into Vue
-    // slots at runtime.
-    vueJsx: {
-      exclude: ["**/lib/consoles/**", "**/lib/renderer/**"],
-    },
-    plugins: [
-      {
-        name: "svara:react-console-tsx",
-        enforce: "pre",
-        async transform(code, id) {
-          if (!id.includes("/lib/consoles/") || !id.endsWith(".tsx")) return;
-
-          return transformWithEsbuild(code, id, {
-            loader: "tsx",
-            jsxFactory: "React.createElement",
-            jsxFragment: "React.Fragment",
-          });
-        },
-      },
-      // React TSX for the R3F renderer — same classic-JSX approach
-      {
-        name: "svara:renderer-tsx",
-        enforce: "pre",
-        async transform(code, id) {
-          if (!id.includes("/lib/renderer/") || !id.endsWith(".tsx")) return;
-          return transformWithEsbuild(code, id, {
-            loader: "tsx",
-            jsxFactory: "React.createElement",
-            jsxFragment: "React.Fragment",
-          });
-        },
-      },
-    ],
-    // React (for the vendored ParticleSphere.tsx and R3F renderer)
-    // pre-bundled. Classic JSX runtime is pinned via per-file pragmas in
-    // .tsx files, so no global JSX override is needed here.
-    optimizeDeps: {
-      include: [
-        'react', 'react-dom', 'react-dom/client', 'framer-motion',
-        '@react-three/fiber', '@react-three/drei', '@react-three/postprocessing',
-      ],
-    },
+    // The React control-room (lib/consoles) and the React Three Fiber renderer
+    // (lib/renderer) were removed in Phase 3: both were unreachable from every
+    // route, and between them they carried most of the repository's type errors
+    // and the whole React runtime. The JSX transform exclusions, the two classic-
+    // JSX transform plugins and the React pre-bundle that existed only to serve
+    // them went with them. The site's WebGL is raw Three.js — see lib/gl/engine.ts.
   },
   // React components (vendored, consoles, renderer) are not our Vue code —
   // keep them out of vue-tsc since they compile with the classic React JSX
   // transform and their types would conflict with Vue's JSX types.
   typescript: {
-    tsConfig: { exclude: ['../lib/vendor/**', '../lib/consoles/**', '../lib/renderer/**'] },
+    tsConfig: { exclude: ['../lib/vendor/**'] },
   },
   components: [{ path: "~/components", pathPrefix: false }],
   app: {
@@ -183,7 +146,43 @@ export default defineNuxtConfig({
       ],
     },
   },
-  modules: ["@nuxtjs/seo", "@nuxt/eslint"],
+  modules: ["@nuxtjs/seo", "@nuxt/eslint", "@nuxt/image"],
+
+  /**
+   * IMAGE OPTIMISATION.
+   *
+   * The site's photographic assets are now WebP (they shipped as PNG until
+   * Phase 3 — 122 MB of them, which is what made the deploy heavy). This module
+   * is what stops that returning: `<NuxtImg>` derives width-appropriate variants
+   * at build/request time, so a phone stops being served a 1600px asset.
+   *
+   * `screens` matches the breakpoints the CSS actually composes at, so a
+   * generated `srcset` lines up with the layout rather than with generic
+   * defaults.
+   */
+  image: {
+    // PROVIDER 'none' IS DELIBERATE, and it is the difference between a 21 MB
+    // and a 38 MB server bundle.
+    //
+    // The default `ipx` provider resizes at request time, which means bundling
+    // sharp — 17 MB of native binaries in the serverless output — to re-optimise
+    // assets that are already WebP at sensible dimensions. That is a poor trade
+    // here. With 'none' the module still gives every <NuxtImg> its lazy loading,
+    // intrinsic width/height (so images stop causing layout shift) and `sizes`
+    // plumbing, at zero runtime weight.
+    //
+    // ON VERCEL, change this one line to `provider: 'vercel'` — the platform
+    // then does width-appropriate resizing at the edge, which is the remaining
+    // win (a phone currently receives the same asset a desktop does), and it
+    // still bundles no sharp. Left unset here because the deploy target is not
+    // declared anywhere in this repository.
+    provider: "none",
+    format: ["webp"],
+    quality: 82,
+    screens: {
+      xs: 320, sm: 375, md: 414, lg: 768, xl: 1280, xxl: 1440, "4k": 1920,
+    },
+  },
   site: {
     name: ORGANIZATION_NAME,
     url: SITE_URL,

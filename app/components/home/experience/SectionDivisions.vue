@@ -74,7 +74,7 @@ const divisions: Division[] = [
                  six line up across the grid however long the copy runs. -->
             <a
               class="dv__art"
-              :href="`/images/home/divisions/${d.img}.png`"
+              :href="`/images/home/divisions/${d.img}.webp`"
               target="_blank"
               rel="noopener"
               :aria-label="`${d.name} — open the full-resolution diagram in a new tab`"
@@ -83,7 +83,7 @@ const divisions: Division[] = [
                 <source :srcset="`/images/home/divisions/${d.img}.webp`" type="image/webp">
                 <img
                   class="dv__art-img"
-                  :src="`/images/home/divisions/${d.img}.png`"
+                  :src="`/images/home/divisions/${d.img}.webp`"
                   :alt="d.imgAlt"
                   width="1254"
                   height="1254"

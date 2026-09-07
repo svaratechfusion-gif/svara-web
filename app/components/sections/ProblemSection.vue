@@ -28,15 +28,15 @@ interface Product {
 // Column centers: 10 / 30 / 50 / 70 / 90 %
 // Row centers:    10 / 30 / 50 / 70 / 90 %
 const products: Product[] = [
-  { id: 'erp', name: 'ERP', descriptor: 'Resource planning & finance core', asset: '/images/products/erp.png', x: 50, y: 10 },
-  { id: 'edge-ai', name: 'Edge AI', descriptor: 'On-device inference at the edge', asset: '/images/products/edge-ai.png', x: 30, y: 30 },
-  { id: 'crm', name: 'CRM', descriptor: 'Customer relationships & sales', asset: '/images/products/crm.png', x: 70, y: 30 },
+  { id: 'erp', name: 'ERP', descriptor: 'Resource planning & finance core', asset: '/images/products/erp.webp', x: 50, y: 10 },
+  { id: 'edge-ai', name: 'Edge AI', descriptor: 'On-device inference at the edge', asset: '/images/products/edge-ai.webp', x: 30, y: 30 },
+  { id: 'crm', name: 'CRM', descriptor: 'Customer relationships & sales', asset: '/images/products/crm.webp', x: 70, y: 30 },
   { id: 'drone', name: 'Drone AI', descriptor: 'Autonomous aerial inspection', asset: '/images/products/drone.png', x: 14, y: 50 },
-  { id: 'hrm', name: 'HRM', descriptor: 'People, payroll & workforce', asset: '/images/products/hrm.png', x: 86, y: 50 },
-  { id: 'cctv', name: 'CCTV', descriptor: 'Vision surveillance feeds', asset: '/images/products/cctv.png', x: 30, y: 70 },
-  { id: 'plc', name: 'PLC', descriptor: 'Programmable machine control', asset: '/images/products/plc.png', x: 70, y: 70 },
-  { id: 'conveyor', name: 'Conveyor', descriptor: 'Automated material handling', asset: '/images/products/conveyor.png', x: 30, y: 90 },
-  { id: 'sensors', name: 'Sensors', descriptor: 'Real-time IoT telemetry', asset: '/images/products/sensors.png', x: 70, y: 90 },
+  { id: 'hrm', name: 'HRM', descriptor: 'People, payroll & workforce', asset: '/images/products/hrm.webp', x: 86, y: 50 },
+  { id: 'cctv', name: 'CCTV', descriptor: 'Vision surveillance feeds', asset: '/images/products/cctv.webp', x: 30, y: 70 },
+  { id: 'plc', name: 'PLC', descriptor: 'Programmable machine control', asset: '/images/products/plc.webp', x: 70, y: 70 },
+  { id: 'conveyor', name: 'Conveyor', descriptor: 'Automated material handling', asset: '/images/products/conveyor.webp', x: 30, y: 90 },
+  { id: 'sensors', name: 'Sensors', descriptor: 'Real-time IoT telemetry', asset: '/images/products/sensors.webp', x: 70, y: 90 },
 ]
 
 // SVG connection lines from Core center (50, 50) to each product

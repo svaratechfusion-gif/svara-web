@@ -39,7 +39,7 @@ defineProps<{
             <picture>
               <source :srcset="`/images/insights/${post.heroImage.name}.webp`" type="image/webp">
               <img
-                :src="`/images/insights/${post.heroImage.name}.png`" alt=""
+                :src="`/images/insights/${post.heroImage.name}.webp`" alt=""
                 :width="post.heroImage.width" :height="post.heroImage.height"
                 loading="lazy" decoding="async"
               >

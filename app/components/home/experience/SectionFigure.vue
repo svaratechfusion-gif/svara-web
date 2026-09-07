@@ -44,7 +44,7 @@ const DIR = '/images/home/sections'
       class="sfig__media"
       :class="{ 'is-zoomable': zoomable }"
       v-bind="zoomable ? {
-        href: `${DIR}/${name}.png`,
+        href: `${DIR}/${name}.webp`,
         target: '_blank',
         rel: 'noopener',
         'aria-label': `${alt} — open the full-resolution image in a new tab`,
@@ -54,7 +54,7 @@ const DIR = '/images/home/sections'
         <source :srcset="`${DIR}/${name}.webp`" type="image/webp">
         <img
           class="sfig__img"
-          :src="`${DIR}/${name}.png`"
+          :src="`${DIR}/${name}.webp`"
           :alt="alt"
           :width="width ?? 1254"
           :height="height ?? 1254"

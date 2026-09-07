@@ -8,7 +8,6 @@
 // labels, pills, or floating dots around the globe.
 import { onMounted, onBeforeUnmount, ref, computed } from 'vue'
 import { useConsentConsole } from '~/composables/useConsent'
-import { useIntelligenceEngine } from '~/composables/useIntelligenceEngine'
 import { primaryNav } from '~~/lib/navigation'
 
 // PAGE-AWARE THEME — the footer is transparent and adapts to whatever sits BEHIND it
@@ -84,49 +83,61 @@ function onMove(clientX: number) {
 }
 function onUp() { dragging = false; setCursor('grab') } // velocity carries → inertia
 
-// ---- Helios ambient field: thin the cloud while the footer is in view ----
-const engine = useIntelligenceEngine()
-let observer: IntersectionObserver | null = null
+// The Helios ambient field this footer used to thin was owned by
+// HeroParticleField, which was orphaned page architecture and has been removed.
+// The observer that dimmed it went with it: `engine.value` was permanently null,
+// so it was an IntersectionObserver running on every route to call nothing.
+
+/** Defers building the globe until the footer is approached — see onMounted. */
+let globeIO: IntersectionObserver | null = null
 
 onMounted(async () => {
-  if (root.value) {
-    observer = new IntersectionObserver(
-      ([entry]) => engine.value?.setDensity(entry?.isIntersecting ? 0.3 : 1),
-      { threshold: 0.15 },
-    )
-    observer.observe(root.value)
-  }
   if (!canvasRef.value) return
   reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const { default: createGlobe } = await import('cobe')
   window.addEventListener('resize', onResize)
   onResize()
 
-  const globe = createGlobe(canvasRef.value, {
-    ...GLOBE_CONFIG,
-    width: width * 2,
-    height: width * 2,
-    onRender: (state: Record<string, number>) => {
-      if (!dragging) {
-        if (!reduced) phi += AUTO
-        phi += velocity
-        velocity *= DECAY
-        if (Math.abs(velocity) < 1e-4) velocity = 0
-      }
-      state.phi = phi
-      state.width = width * 2
-      state.height = width * 2
-    },
-  })
-  destroyGlobe = () => globe.destroy()
-  setTimeout(() => { if (canvasRef.value) canvasRef.value.style.opacity = '1' })
+  // BUILT ONLY WHEN THE FOOTER IS ACTUALLY NEAR. cobe opens a WebGL context and
+  // renders on its own continuous loop, and the footer is on every route — so
+  // creating it on mount meant every page in the site ran a third WebGL context
+  // from first paint, spinning a globe twenty-five viewport-heights below the
+  // fold. It is now built on first approach and never before.
+  const build = async () => {
+    if (!canvasRef.value) return
+    const { default: createGlobe } = await import('cobe')
+    const globe = createGlobe(canvasRef.value, {
+      ...GLOBE_CONFIG,
+      width: width * 2,
+      height: width * 2,
+      onRender: (state: Record<string, number>) => {
+        if (!dragging) {
+          if (!reduced) phi += AUTO
+          phi += velocity
+          velocity *= DECAY
+          if (Math.abs(velocity) < 1e-4) velocity = 0
+        }
+        state.phi = phi
+        state.width = width * 2
+        state.height = width * 2
+      },
+    })
+    destroyGlobe = () => globe.destroy()
+    setTimeout(() => { if (canvasRef.value) canvasRef.value.style.opacity = '1' })
+  }
+
+  globeIO = new IntersectionObserver(([entry]) => {
+    if (!entry?.isIntersecting) return
+    globeIO?.disconnect()
+    globeIO = null
+    void build()
+  }, { rootMargin: '25% 0px' })
+  globeIO.observe(canvasRef.value)
 })
 
 onBeforeUnmount(() => {
   destroyGlobe?.()
   window.removeEventListener('resize', onResize)
-  observer?.disconnect()
-  engine.value?.setDensity(1)
+  globeIO?.disconnect()
 })
 
 // ---- footer chrome ----

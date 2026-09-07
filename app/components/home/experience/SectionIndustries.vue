@@ -351,7 +351,7 @@ onBeforeUnmount(() => {
               <div class="in__media">
                 <a
                   class="in__art"
-                  :href="`/images/home/industries/${ind.img}.png`"
+                  :href="`/images/home/industries/${ind.img}.webp`"
                   target="_blank"
                   rel="noopener"
                   :aria-label="`${ind.name} deployment render — open the full-resolution image in a new tab`"
@@ -360,7 +360,7 @@ onBeforeUnmount(() => {
                     <source :srcset="`/images/home/industries/${ind.img}.webp`" type="image/webp">
                     <img
                       class="in__art-img"
-                      :src="`/images/home/industries/${ind.img}.png`"
+                      :src="`/images/home/industries/${ind.img}.webp`"
                       :alt="ind.imgAlt"
                       width="1254"
                       height="1254"

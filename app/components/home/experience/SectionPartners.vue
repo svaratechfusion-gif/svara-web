@@ -61,7 +61,7 @@ const recognitions: Recognition[] = [
               <source :srcset="`/images/home/recognition/${r.img}.webp`" type="image/webp">
               <img
                 class="pt__badge-img"
-                :src="`/images/home/recognition/${r.img}.png`"
+                :src="`/images/home/recognition/${r.img}.webp`"
                 :alt="r.alt"
                 width="720"
                 height="480"

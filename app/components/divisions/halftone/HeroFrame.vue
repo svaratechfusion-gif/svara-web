@@ -48,14 +48,20 @@ import HeroStats from './HeroStats.vue'
 /* ══ Mobile: a column as tall as it needs to be ══════════════════════════════
    Fitting this much copy, four cards and two pills into one phone screen would
    mean cutting most of it, so it scrolls — which is what a phone does anyway.
-   The top padding clears the fixed global navigation. */
+
+   THE TOP PADDING IS FLOORED, for the same reason the desktop headline offset
+   below is. `--dv-u` is 1rem here and the site sets a 12px root, so the old
+   `5 * --dv-u` resolved to 60px against a navigation island that is 48px tall —
+   twelve pixels of clearance, which read on a phone as the headline running
+   underneath the nav. The floor does not scale away, so the headline clears the
+   island whatever the root size does. */
 .dvh {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: calc(2.5 * var(--dv-u));
-  padding: calc(5 * var(--dv-u)) calc(1.25 * var(--dv-u)) calc(2.5 * var(--dv-u));
+  gap: calc(3 * var(--dv-u));
+  padding: max(calc(8 * var(--dv-u)), 96px) calc(1.25 * var(--dv-u)) calc(2.5 * var(--dv-u));
   color: var(--dv-fg);
 }
 

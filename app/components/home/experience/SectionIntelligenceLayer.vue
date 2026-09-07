@@ -30,7 +30,7 @@ const IMG_BASE = '/images/home/intelligence-layer'
         <figure class="il__hero" v-reveal>
           <img
             class="il__hero-img"
-            :src="`${IMG_BASE}/intelligence-layer-hero.png`"
+            :src="`${IMG_BASE}/intelligence-layer-hero.webp`"
             alt="SVARA intelligence layer — the sense, understand, predict and act pipeline"
             width="1536"
             height="1024"
@@ -57,7 +57,7 @@ const IMG_BASE = '/images/home/intelligence-layer'
               <figure class="il__figure" v-reveal="{ delay: i * 0.06, y: 16 }">
                 <img
                   class="il__img"
-                  :src="`${IMG_BASE}/${s.img}.png`"
+                  :src="`${IMG_BASE}/${s.img}.webp`"
                   :alt="`${s.name} — SVARA intelligence stage`"
                   width="1254"
                   height="1254"

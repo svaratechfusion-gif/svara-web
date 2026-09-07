@@ -120,7 +120,7 @@ useStructuredData({
   ...(a.updated ? { dateModified: a.updated } : {}),
   inLanguage: 'en',
   isAccessibleForFree: true,
-  ...(a.heroImage ? { image: `${SITE_URL}/images/insights/${a.heroImage.name}.png` } : {}),
+  ...(a.heroImage ? { image: `${SITE_URL}/images/insights/${a.heroImage.name}.webp` } : {}),
   mainEntityOfPage: { '@type': 'WebPage', '@id': url },
   url,
   author: { '@id': `${SITE_URL}/#organization` },
@@ -226,7 +226,7 @@ useStructuredData({
       <figure v-if="a.heroImage" class="npr__banner">
         <a
           class="npr__banner-link"
-          :href="`/images/insights/${a.heroImage.name}.png`"
+          :href="`/images/insights/${a.heroImage.name}.webp`"
           target="_blank"
           rel="noopener"
           :aria-label="`Open the full-resolution diagram for ${a.title} in a new tab`"
@@ -234,7 +234,7 @@ useStructuredData({
           <picture>
             <source :srcset="`/images/insights/${a.heroImage.name}.webp`" type="image/webp">
             <img
-              :src="`/images/insights/${a.heroImage.name}.png`"
+              :src="`/images/insights/${a.heroImage.name}.webp`"
               :alt="a.heroImage.alt"
               :width="a.heroImage.width"
               :height="a.heroImage.height"
