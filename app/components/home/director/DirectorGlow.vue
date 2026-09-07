@@ -1,13 +1,12 @@
 <script setup lang="ts">
 /**
- * THE FLAME — the reference's mouse-follow glow, and the one place its palette
- * (#ff4600 → #e62800) touches ours.
+ * THE MOVING LIGHT — a mouse-follow glow in the ground's own electric blue.
  *
  * It is deliberately painted BEHIND the particle head, not over it. Screen-
- * blended on top it would wash the model orange, and the model's own light
- * (blue key, red rim) is the thing this redesign was told to keep. Behind it,
- * the head is silhouetted against a moving ember — the same effect, with the
- * subject untouched.
+ * blended on top it would flatten the model's own key and rim. Behind it, the
+ * head is silhouetted against a light that moves — the same effect, with the
+ * subject untouched. Its colour comes from --dx-glow / --dx-glow-deep, so it
+ * tracks the ground palette rather than carrying one of its own.
  *
  * Static gradient, transform-only per frame, on the site's single gsap.ticker.
  * Frozen while the hero is off-screen, since nothing below the fold sees it.

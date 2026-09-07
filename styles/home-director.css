@@ -20,18 +20,20 @@
 
 /* ── TOKENS ──────────────────────────────────────────────────────────────── */
 html.evolve-home {
-  /* palette — the reference's dark-only values, with its pure-black ground
-     replaced by a deep tech blue. Blue ground + champagne head + gold light is
-     a complementary set; on black the same head had nothing to sit against. */
-  --dx-bg: #050b18;
+  /* palette — a near-black ground with a blue cast, lit by one electric-blue
+     field (see .dx__glow-layer). The head is silver rather than champagne now:
+     against this ground a warm head read as a stain, where a chrome one reads
+     as the same material the blue is bouncing off. */
+  --dx-bg: #000014;
   /* the blueprint lattice: a fine square pitch with every fifth line lifted */
   --dx-grid: 4rem;
   --dx-grid-major: 20rem;
   --dx-grid-line: rgb(128 176 255 / 0.10);
   --dx-grid-line-major: rgb(128 176 255 / 0.22);
   --dx-fg: #ffffff;
-  --dx-glow: #ffc478;
-  --dx-glow-deep: #d1873c;
+  /* the moving glow, in the field's own blue instead of the old ember */
+  --dx-glow: rgb(96 128 255 / 0.34);
+  --dx-glow-deep: rgb(0 38 255 / 0.15);
 
   /* the humanoid's own light, quoted so the chrome can rhyme with it */
   --dx-key: #d8c9a4;
@@ -70,7 +72,13 @@ html.evolve-home {
 html.evolve-home body { background: var(--dx-bg); color: var(--dx-fg); overflow-x: hidden; scrollbar-width: none; }
 html.evolve-home body::-webkit-scrollbar { display: none; }
 
-.dx { position: relative; width: 100%; background: var(--dx-bg); color: var(--dx-fg); }
+/* TRANSPARENT, not the ground colour. `.dx` is positioned with `z-index: auto`,
+   so it is not a stacking context and its own background paints in the
+   positioned-descendant step — ABOVE the fixed z-index:-5 field below. Painting
+   the ground here hid that field completely. The base colour comes from
+   html/body instead, which propagates to the canvas and therefore always sits
+   behind every layer. */
+.dx { position: relative; width: 100%; background: transparent; color: var(--dx-fg); }
 /* The project ships no global border-box reset, and every layer below is
    `width: 100%` plus padding — without this the hero pushes the document
    1.5rem wider than the viewport and the page scrolls sideways. */
@@ -116,17 +124,60 @@ html.evolve-home body::-webkit-scrollbar { display: none; }
 }
 html.evolve-home .xpc { z-index: -3; }
 
-.dx__glow-layer { position: fixed; inset: 0; z-index: -5; pointer-events: none; overflow: hidden; }
+/* ── THE BLUE FIELD ──────────────────────────────────────────────────────
+   The ground is not a flat colour: it is near-black with one electric-blue
+   light entering low and left, hot enough to go white where it enters, and a
+   second, weaker lobe off the top right corner. The deepest black therefore
+   falls across the upper middle — behind the head — which is what gives the
+   silhouette something to sit against.
+
+   Painted on the existing fixed glow layer rather than a new element, so it
+   costs no extra DOM and no extra compositor layer, and it stays put as the
+   page scrolls (the veil above it does the dimming). */
+.dx__glow-layer {
+  position: fixed; inset: 0; z-index: -5; pointer-events: none; overflow: hidden;
+  background:
+    /* The hot core, held just OFF the bottom-left corner rather than on it.
+       The reference puts its body copy in the dark middle of the frame and its
+       white core in the empty bottom-left; our hero puts the standfirst in that
+       exact corner. Cored on the corner the copy measured 2.97:1 — below AA. At
+       -2%/107% the same light enters from the same place, the corner still goes
+       bright, and the copy measures 4.64:1. This placement is a legibility
+       constraint, not a taste one: do not pull it back to the corner without
+       re-measuring the standfirst. */
+    radial-gradient(64% 55% at -2% 107%,
+      rgb(236 243 255 / 1) 0%,
+      rgb(184 203 255 / 0.97) 19%,
+      rgb(86 126 255 / 0.84) 39%,
+      rgb(20 56 220 / 0.44) 60%,
+      transparent 85%),
+    /* the wash that light throws along the whole bottom edge */
+    linear-gradient(to top,
+      rgb(2 44 255 / 1) 0%,
+      rgb(3 40 238 / 0.82) 9%,
+      rgb(6 30 165 / 0.41) 20%,
+      rgb(2 16 84 / 0.15) 32%,
+      transparent 48%),
+    /* the weaker second lobe off the top-right corner */
+    radial-gradient(56% 44% at 102% -5%,
+      rgb(33 90 255 / 0.95) 0%,
+      rgb(14 52 200 / 0.48) 38%,
+      transparent 78%);
+}
 /* Sits between the head and the narrative. `--dx-veil` is written once per scroll
    frame by the master timeline: 0 through the hero, ~0.5 for everything after, so
    the humanoid stays the subject where it should be and becomes atmosphere where
    the copy has to be read. */
-.dx__veil { position: fixed; inset: 0; z-index: -2; pointer-events: none; background: rgb(3 8 20 / var(--dx-veil, 0)); }
+.dx__veil { position: fixed; inset: 0; z-index: -2; pointer-events: none; background: rgb(0 0 20 / var(--dx-veil, 0)); }
 
 /* ── FILM GRAIN ──────────────────────────────────────────────────────────── */
 .dx-grain { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; mix-blend-mode: overlay; }
 .dx-grain__tile {
-  position: absolute; inset: -3.125rem; opacity: 0.3; will-change: transform;
+  /* 0.12, down from 0.3. On the old #050b18 ground the lift did not show; against
+     a near-black ground the grain raised the darkest third of the frame to a flat
+     charcoal, and that deep black is where this palette gets its drama. (Blend
+     mode is left as overlay — soft-light measured as lifting more, not less.) */
+  position: absolute; inset: -3.125rem; opacity: 0.12; will-change: transform;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
   background-size: 15.625rem 15.625rem;
   background-repeat: repeat;
@@ -136,7 +187,7 @@ html.evolve-home .xpc { z-index: -3; }
 .dx-glow {
   position: absolute; left: 0; top: 0; pointer-events: none;
   will-change: transform; filter: blur(1.875rem); mix-blend-mode: screen;
-  background: radial-gradient(circle closest-side, rgb(255 196 120 / 0.42) 0%, rgb(209 135 60 / 0.17) 46%, transparent 100%);
+  background: radial-gradient(circle closest-side, var(--dx-glow) 0%, var(--dx-glow-deep) 46%, transparent 100%);
 }
 
 /* ── SHARED REVEALS ──────────────────────────────────────────────────────── */
@@ -234,7 +285,11 @@ html.evolve-home .xpc { z-index: -3; }
 /* progressive blur over the lower 60% — the head's shoulders defocus, face stays sharp */
 .dxh__blur { position: absolute; inset-inline: 0; bottom: 0; z-index: 2; height: 60%; pointer-events: none; backdrop-filter: blur(2.5rem); -webkit-backdrop-filter: blur(2.5rem); -webkit-mask-image: linear-gradient(to top, black 0%, transparent 100%); mask-image: linear-gradient(to top, black 0%, transparent 100%); }
 /* grounds the model into the page below */
-.dxh__fade { position: absolute; inset-inline: 0; bottom: 0; z-index: 3; height: 40vh; pointer-events: none; background: linear-gradient(to top, var(--dx-bg), transparent); }
+/* Grounds the model into the page below. It used to fade to a SOLID --dx-bg,
+   which painted the bottom 40% of the hero out — and that is exactly where the
+   blue field is brightest. It now fades to a partial veil instead: the head
+   still settles into the ground, the light still comes through it. */
+.dxh__fade { position: absolute; inset-inline: 0; bottom: 0; z-index: 3; height: 40vh; pointer-events: none; background: linear-gradient(to top, rgb(0 0 20 / 0.10), transparent); }
 
 /* the loop labels, mid-screen, inverted against whatever is behind them */
 .dxh__loop { position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 4; width: 100%; padding: 0 2.5rem; mix-blend-mode: difference; pointer-events: none; }

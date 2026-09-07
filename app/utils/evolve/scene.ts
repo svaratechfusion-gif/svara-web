@@ -410,7 +410,18 @@ export async function createEvolveScene(canvas: HTMLCanvasElement, opts: EvolveO
       uScatterRadius: { value: 0.34 }, uScatterForce: { value: 0 }, uTurbulence: { value: 1 },
       uDriftAmount: { value: staticOnly ? 0 : 0.003 }, uDriftSpeed: { value: 1 },
       uDepthNear: { value: 0 }, uDepthFar: { value: 1 }, uDepthStart: { value: 0.35 }, uDepthStrength: { value: 0.85 },
-      uKeyColor: { value: new THREE.Color(0x968a6e) }, uRimColor: { value: new THREE.Color(0xbcc4d6) }, uFillColor: { value: new THREE.Color(0x14100a) },
+      // SILVER, lit by the blue field. vColor = fill + key*key + rim*rim, so the
+      // key is a neutral chrome highlight, the rim is the ground's blue coming
+      // round the edge, and the fill is a cool shadow instead of the warm brown
+      // that made the head read champagne on the old ground.
+      //
+      // EXPOSURE IS HELD AT THE OLD LEVEL ON PURPOSE. These feed an
+      // UnrealBloomPass at threshold 0.46, and a brighter silver (or a rim with
+      // a full 255 blue) pushes whole regions past it — the mip chain then
+      // resolves as rainbow rings around the head. Luminance here is 143 key /
+      // 184 rim against the champagne's 139 / 195, so the bloom sees what it
+      // always saw and only the hue moves.
+      uKeyColor: { value: new THREE.Color(0x8b8f96) }, uRimColor: { value: new THREE.Color(0xa8b8e0) }, uFillColor: { value: new THREE.Color(0x0a0e18) },
     },
     vertexShader: VERT, fragmentShader: FRAG,
   })
