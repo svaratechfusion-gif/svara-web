@@ -286,3 +286,29 @@
   .telemetry-chip { animation: none; }
   .glass-react::after { display: none; }
 }
+
+/* ══ PAGE POSTURE ═══════════════════════════════════════════════════════════
+   Published to <html> from each page's declared identity (lib/grammar/identity.ts
+   via app/composables/usePageIdentity.ts). This is the one place the identity
+   registry has teeth: a page declared `still` genuinely moves less, globally,
+   instead of every component on it having to remember.
+
+   Appended to this existing sheet rather than added as a new one — the Phase 2
+   audit counted 32 stylesheets loading on every route, and a thirty-third for
+   six rules would be poor faith. */
+
+/* STILL — no page declares this posture today (it was written for /leadership,
+   which is no longer in the registry). The rules are kept because they ARE the
+   mechanism: they are what makes `posture` a decision with consequences rather
+   than a label, and the next editorial page that should be quiet gets it by
+   declaring one word. Six inert rules is the price of that; if a year passes
+   with nothing declaring `still`, delete this block and the posture with it. */
+html[data-posture="still"] .gsig__live { animation: none; stroke-dasharray: none; opacity: 0.8; }
+html[data-posture="still"] .gmap__node { transition-duration: 0ms; opacity: 1; }
+html[data-posture="still"] .gres__still,
+html[data-posture="still"] .gmat__still,
+html[data-posture="still"] .glat__still { opacity: 1; }
+
+/* KINETIC — / and /products. Motion is the medium on these two, so nothing is
+   damped. Declared explicitly so the absence of a rule is a decision rather
+   than an oversight. */

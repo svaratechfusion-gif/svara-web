@@ -40,6 +40,12 @@ import SvaraConsent from '~/components/consent/SvaraConsent.vue'
 // from `schemaOrg.identity` in nuxt.config.ts. Emitting a second Organization
 // from here gave two nodes the same @id with different contents, which consumers
 // merge unpredictably. Page schemas reference `#organization` / `#website`.
+// PAGE IDENTITY — publishes the current route's declared behaviour and motion
+// posture to <html> as data-identity / data-posture (see lib/grammar/identity.ts).
+// It is applied here rather than per page so a page cannot forget to declare
+// itself: an undeclared route simply carries no attributes, which is visible.
+usePageIdentity()
+
 // Smooth scroll is owned by the single Lenis instance in
 // `app/plugins/lenis.client.ts` (driven by gsap.ticker, synced to
 // ScrollTrigger). No smooth-scroll wiring is needed here. See
