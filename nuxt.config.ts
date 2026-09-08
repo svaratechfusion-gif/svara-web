@@ -224,6 +224,39 @@ export default defineNuxtConfig({
    * and Core Web Vitals on Vercel's side and never touch the dataLayer, so they
    * cannot double-fire anything GTM sends.
    */
+  /**
+   * RECOVER FROM A STALE CHUNK INSTEAD OF SHOWING A 500.
+   *
+   * Vercel serves only the current deployment's hashed assets on the production
+   * domain, and Google fetches a page's HTML and its subresources separately —
+   * sometimes hours apart. If a redeploy lands in that window, the HTML asks for
+   * a chunk hash that no longer exists, the homepage's dynamic import fails, and
+   * the visitor gets Nuxt's client-side 500. Google saw exactly that and filed
+   * the homepage as a soft 404:
+   *
+   *     Failed to fetch dynamically imported module:
+   *     https://www.svaratechfusion.com/_nuxt/DVFFxrE1.js
+   *
+   * Reproduced by blocking that one chunk against live production: title
+   * "500 - Internal Server Error | Nuxt", console "[nuxt] error caught during
+   * app initialization".
+   *
+   * The default `automatic` cannot fix it. Its plugin reloads from
+   * `router.onError`, and on a FIRST page load there is no navigation to fail —
+   * the chunk dies during app init, the router never errors, and the 500 stands.
+   * `automatic-immediate` reloads straight off the `app:chunkError` hook, so the
+   * app fetches fresh HTML with current hashes and recovers.
+   *
+   * `reloadNuxtApp` guards against loops with a `nuxt:reload` sessionStorage
+   * entry on a 10s TTL — at most one reload per path per ten seconds.
+   *
+   * This is not only a crawler fix: any visitor with a tab open across a deploy
+   * hits the same 500 on their next navigation today.
+   */
+  experimental: {
+    emitRouteChunkError: "automatic-immediate",
+  },
+
   modules: [
     "@nuxtjs/seo",
     "@nuxt/eslint",
