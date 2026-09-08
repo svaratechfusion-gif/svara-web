@@ -28,6 +28,9 @@ export function useSvaraChat() {
     if (!text || status.value === 'processing') return
 
     messages.value = [...messages.value, { id: nextId(), role: 'user', text }]
+    // The ordinal of this message in the session — never `text`. What a visitor
+    // types to the assistant is the one thing that must not leave the browser.
+    useAnalytics().assistantMessage(messages.value.filter(m => m.role === 'user').length)
     suggestions.value = [] // hide chips while processing
     status.value = 'processing'
 

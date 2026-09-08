@@ -127,6 +127,8 @@ const errors = computed(() => ({
 }))
 const isValid = computed(() => !errors.value.name && !errors.value.email && !errors.value.message)
 
+const analytics = useAnalytics()
+
 const FORMSUBMIT = 'https://formsubmit.co/ajax/contact@svaratechfusion.com'
 
 async function submit() {
@@ -174,9 +176,13 @@ async function submit() {
     const ok = res.ok && (data?.success === true || String(data?.success) === 'true')
     if (!ok) throw new Error(data?.message || `Submission failed (${res.status})`)
     status.value = 'success'
+    // The event records THAT a submission succeeded and which form it was.
+    // No field value is passed — see app/composables/useAnalytics.ts.
+    analytics.contactSubmit('contact', 'success')
   }
   catch (e: unknown) {
     status.value = 'error'
+    analytics.contactSubmit('contact', 'error')
     const err = e as { message?: string, name?: string }
     // A network-level failure arrives as TypeError("Failed to fetch"). That is a
     // browser internal, not a sentence to show anyone, and because it IS a

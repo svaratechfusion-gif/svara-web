@@ -31,8 +31,25 @@
  * ------------------------------------------------
  **/
 
-/** Production canonical host. Update this one line to redirect SEO. */
-export const SITE_URL = "https://svaratechfusion.com";
+/**
+ * Production canonical host. Update this one line to redirect SEO.
+ *
+ * WWW, NOT THE APEX — and this is a correction, not a preference. The apex
+ * `https://svaratechfusion.com` answers 307 and redirects to
+ * `https://www.svaratechfusion.com/`; www is what actually serves 200. With the
+ * apex set here, every canonical, every og:url, all 73 sitemap entries and the
+ * Sitemap: line in robots.txt pointed at a host that redirects — so Google was
+ * being told the canonical URL of every page was a URL that does not serve it.
+ *
+ * Verified 2026-09-08:
+ *   https://svaratechfusion.com      -> 307 -> https://www.svaratechfusion.com/
+ *   https://www.svaratechfusion.com  -> 200
+ *
+ * If the apex is ever made the serving host, change it back here and nowhere
+ * else: this constant is the single source for canonical, OG, sitemap, robots
+ * and schema.org.
+ */
+export const SITE_URL = "https://www.svaratechfusion.com";
 
 /** Site identity used in <title> suffix and og:site_name. */
 export const SITE_NAME = "SVARA — Enterprise Intelligence Infrastructure";

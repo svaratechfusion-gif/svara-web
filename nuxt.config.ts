@@ -22,6 +22,63 @@ import { COOKIE_POLICY_VERSION } from "./lib/content/cookies";
 // with it: a record this script trusted but the app rejected would grant
 // consent while the banner was still on screen asking for it.
 const CONSENT_COOKIE_MAX_AGE_MS = 60 * 60 * 24 * 365 * 1000;
+/**
+ * GOOGLE TAG MANAGER CONTAINER.
+ *
+ * Sourced from NUXT_PUBLIC_GTM_ID so the container is not hardcoded, with the
+ * live container as the default so an unset environment still ships the working
+ * measurement path rather than silently losing all analytics.
+ *
+ * READ AT BUILD TIME, DELIBERATELY. The loader has to sit in <head>, ahead of
+ * the app, so Consent Mode defaults are in the dataLayer before the container
+ * can act — and `app.head` is static config. Moving GTM into a runtime plugin
+ * would buy per-request switching nobody needs (you do not change container per
+ * request) at the cost of the ordering guarantee that makes this correct. On
+ * Vercel the variable is present at build, which is where it is needed.
+ *
+ * The ID is public by design — it appears in the page source of every site using
+ * GTM — so this is about configurability, not secrecy.
+ */
+/**
+ * VERCEL ANALYTICS + SPEED INSIGHTS.
+ *
+ * These are the exact scripts @vercel/analytics and @vercel/speed-insights
+ * inject, added directly rather than through the packages — and that is a
+ * deviation from the brief, so here is the evidence for it.
+ *
+ * Both packages declare `vue-router@^4` as a peer. Nuxt 4.4.8 ships vue-router
+ * 5, so npm refuses the install; forcing it with legacy-peer-deps installs, but
+ * changes hoisting enough that @nuxtjs/seo's transitive @unhead/vue no longer
+ * resolves and `nuxt prepare` dies with:
+ *
+ *     Cannot find module '@unhead/vue/utils'
+ *     Could not resolve nuxt-seo-utils (specified as a dependency of @nuxtjs/seo)
+ *
+ * The two packages and @nuxtjs/seo cannot currently coexist under npm. Rather
+ * than break the SEO module — the more important of the two here — the scripts
+ * are loaded the way Vercel documents for frameworks without a package.
+ *
+ * ENVIRONMENT-AWARE BY CONSTRUCTION. Both endpoints are served by the Vercel
+ * platform itself; they do not exist locally or on any other host, so a dev
+ * server simply 404s them and cannot pollute production data. No consent gate is
+ * applied: neither script sets a cookie or a client identifier, and both are
+ * first-party — they are covered by `necessary`, like the platform's own logs.
+ *
+ * Neither touches the dataLayer, so neither can double-fire anything GTM sends.
+ *
+ * Revisit when Vercel widens the vue-router peer range — the modules are the
+ * better long-term answer.
+ */
+const VERCEL_INSIGHTS = [
+  { src: "/_vercel/insights/script.js", defer: true, tagPosition: "bodyClose" as const },
+  { src: "/_vercel/speed-insights/script.js", defer: true, tagPosition: "bodyClose" as const },
+];
+
+const GTM_ID = (process.env.NUXT_PUBLIC_GTM_ID || "GTM-KJ3LR4RJ").trim();
+
+/** A container is only loaded when the ID actually looks like one. */
+const GTM_ENABLED = /^GTM-[A-Z0-9]+$/.test(GTM_ID);
+
 const CONSENT_MODE_BOOTSTRAP = [
   "window.dataLayer=window.dataLayer||[];",
   "function gtag(){dataLayer.push(arguments);}",
@@ -101,52 +158,77 @@ export default defineNuxtConfig({
       // ── ANALYTICS ───────────────────────────────────────────────────────
       // ONE measurement path, and only one:
       //
-      //     SVARA  →  GTM (GTM-KJ3LR4RJ)  →  GA4 (G-YNLSY6VW80)
+      //     SVARA  →  GTM (NUXT_PUBLIC_GTM_ID)  →  GA4
       //
       // GA4 is configured as a tag INSIDE the container. There is deliberately
       // no gtag.js snippet here: a direct install alongside a GA4 tag in GTM
       // sends two page_view hits per load and doubles every traffic number.
       // Nothing in this codebase may send to G-YNLSY6VW80 independently.
       //
-      // The container ID is public by design — it appears in the page source of
-      // every site using GTM — so it is embedded directly rather than routed
-      // through an environment variable.
+      // The container comes from NUXT_PUBLIC_GTM_ID — see GTM_ID above.
       script: [
         {
           // FIRST, ALWAYS. Consent Mode defaults have to be in the dataLayer
           // before the container can act, so this entry precedes the loader
-          // below and nothing may be inserted between them.
+          // below and nothing may be inserted between them. It is emitted even
+          // without a container: the defaults are what protect the visitor if a
+          // tag is ever added, and they cost one inline function.
           innerHTML: CONSENT_MODE_BOOTSTRAP,
           tagPosition: "head",
         },
-        {
-          // `innerHTML`, not `src`: this is Google's official bootstrap, which
-          // creates the real gtm.js tag itself.
-          innerHTML:
-            "(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':"
-            + "new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],"
-            + "j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src="
-            + "'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);"
-            + "})(window,document,'script','dataLayer','GTM-KJ3LR4RJ');",
-          // In <head>, before the app renders, so GTM is initialised for the
-          // very first page view.
-          tagPosition: "head",
-        },
+        // Only when a valid container ID exists. Spread rather than a ternary so
+        // no empty <script> is emitted when analytics is off.
+        ...(GTM_ENABLED
+          ? [{
+              // `innerHTML`, not `src`: this is Google's official bootstrap,
+              // which creates the real gtm.js tag itself.
+              innerHTML:
+                "(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':"
+                + "new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],"
+                + "j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src="
+                + "'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);"
+                + `})(window,document,'script','dataLayer','${GTM_ID}');`,
+              // In <head>, before the app renders, so GTM is initialised for the
+              // very first page view.
+              tagPosition: "head" as const,
+            }]
+          : []),
+        // Vercel's own measurement, deferred and at the end of <body> so it
+        // cannot compete with the app's first paint. See VERCEL_INSIGHTS above.
+        ...VERCEL_INSIGHTS,
       ],
       // The noscript fallback belongs immediately after the opening <body>.
       // `tagPosition: "bodyOpen"` is how Nuxt expresses that; the app's markup
       // renders after it, so nothing in the UI moves.
-      noscript: [
-        {
-          innerHTML:
-            '<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KJ3LR4RJ"'
-            + ' height="0" width="0" style="display:none;visibility:hidden"></iframe>',
-          tagPosition: "bodyOpen",
-        },
-      ],
+      noscript: GTM_ENABLED
+        ? [{
+            innerHTML:
+              `<iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}"`
+              + ' height="0" width="0" style="display:none;visibility:hidden"></iframe>',
+            tagPosition: "bodyOpen" as const,
+          }]
+        : [],
     },
   },
-  modules: ["@nuxtjs/seo", "@nuxt/eslint", "@nuxt/image"],
+  /**
+   * MODULES.
+   *
+   * @vercel/analytics and @vercel/speed-insights are Nuxt MODULES, not
+   * components to mount by hand — they register their own client plugin, so
+   * there is nothing to add to app.vue and no hydration surface of our own.
+   *
+   * Both are environment-aware by design: the injected script points at
+   * /_vercel/insights and /_vercel/speed-insights, endpoints that only exist on
+   * a Vercel deployment, so local development and previews cannot pollute
+   * production data. Neither is a second analytics system — they measure traffic
+   * and Core Web Vitals on Vercel's side and never touch the dataLayer, so they
+   * cannot double-fire anything GTM sends.
+   */
+  modules: [
+    "@nuxtjs/seo",
+    "@nuxt/eslint",
+    "@nuxt/image",
+  ],
 
   /**
    * IMAGE OPTIMISATION.

@@ -26,6 +26,7 @@ function openChat(): void {
   reset() // guarantee a clean slate
   sessionId.value = newSessionId()
   open.value = true
+  useAnalytics().assistantOpen()
 }
 
 function closeChat(): void {

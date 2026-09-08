@@ -25,6 +25,9 @@ import { computed } from 'vue'
 
 const route = useRoute()
 const d = divisionBySlug(route.params.slug as string)
+
+// division_view. Client-only for the same reason as product_view.
+onMounted(() => useAnalytics().divisionView(route.params.slug as string))
 if (!d) throw createError({ statusCode: 404, statusText: 'Division not found' })
 
 const full = hasNarrative(d)

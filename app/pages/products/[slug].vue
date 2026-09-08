@@ -13,6 +13,10 @@ import { useKnowledgeProduct } from "~/composables/useKnowledgeProduct"
 const route = useRoute()
 const slug = route.params.slug as string
 
+// product_view. Client-only: onMounted fires once per navigation, which is what
+// a "view" means here — SSR would count a prerender as a visit.
+onMounted(() => useAnalytics().productView(slug))
+
 const contentMap: Record<string, object> = {
   "vision-ai": visionAiContent,
   "drone-ai": droneAiContent,

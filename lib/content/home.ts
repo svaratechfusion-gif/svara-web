@@ -3,9 +3,14 @@
 // supplied; do not rewrite, shorten, or reinterpret. Homepage components
 // read from this file only.
 
+import { SITE_URL } from '~~/lib/seo/site'
+
 export const homeSeo = {
   url: '/',
-  canonical: 'https://svaratechfusion.com/',
+  /** Derived, never inlined — see lib/seo/site.ts. An inline host here was still
+   *  pointing at the apex, which 307s to www; it is unread today, but a stale
+   *  canonical sitting in the content file is a trap for whoever reads it next. */
+  canonical: `${SITE_URL}/`,
   title:
     'SVARA | AI-Native Enterprise Intelligence Platform | Vision AI, Digital Twins & Intelligent Enterprise Solutions',
   description:
