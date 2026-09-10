@@ -32,7 +32,7 @@ export const homeSeo = {
     'Enterprise computer vision platform', 'AI solutions for smart manufacturing',
     'Enterprise digital transformation company', 'Unified AI ecosystem',
   ],
-  ogImage: '/og-image.png',
+  ogImage: '/og-image.jpg',
 } as const
 
 export const homeHero = {

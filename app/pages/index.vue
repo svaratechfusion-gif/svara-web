@@ -41,7 +41,25 @@ definePageMeta({ layout: 'evolve' })
 useHead({
   htmlAttrs: { class: 'evolve-home' },
 })
-useSeoMeta({ title: homeSeo.title, description: homeSeo.description })
+// SOCIAL PREVIEW. og:image, its dimensions/type and twitter:image come from the
+// public/og-image.jpg file convention that nuxt-seo-utils scans for — there is
+// deliberately no second source for them here.
+//
+// The page <title> is the long, keyword-bearing SEO string. A social card is not
+// a SERP: platforms truncate around 60-88 characters, so the card gets a short
+// title of its own. The DESCRIPTION is deliberately not overridden — og and
+// twitter both inherit the page description, which keeps one source for it.
+const SOCIAL_TITLE = 'SVARA — The Operating System for AI-driven Enterprises'
+const SOCIAL_IMAGE_ALT = 'SVARA TechFusion — AI-driven enterprise intelligence'
+
+useSeoMeta({
+  title: homeSeo.title,
+  description: homeSeo.description,
+  ogTitle: SOCIAL_TITLE,
+  ogImageAlt: SOCIAL_IMAGE_ALT,
+  twitterTitle: SOCIAL_TITLE,
+  twitterDescription: homeSeo.description,
+})
 
 // ── the humanoid's journey ──
 // One ScrollTrigger over the whole page, scrubbed, piping progress straight into

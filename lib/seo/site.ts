@@ -27,7 +27,7 @@
  * Acceptance
  *   - no other module exports a SITE_URL constant
  *   - lib/seo/meta.ts and lib/seo/jsonld.ts both import from here
- *   - og-image.png exists in public/; brand icons live in public/brand/logo/
+ *   - og-image.jpg exists in public/; brand icons live in public/brand/logo/
  * ------------------------------------------------
  **/
 
@@ -57,8 +57,8 @@ export const SITE_NAME = "SVARA — Enterprise Intelligence Infrastructure";
 /** Organization label for schema.org publisher/manufacturer nodes. */
 export const ORGANIZATION_NAME = "SVARA TechFusion";
 
-/** Default social preview asset (placed in public/og-image.png). */
-export const DEFAULT_OG_IMAGE = "/og-image.png";
+/** Default social preview asset (placed in public/og-image.jpg). */
+export const DEFAULT_OG_IMAGE = "/og-image.jpg";
 
 /** Default logo referenced by schema.org Organization.logo — the official
  *  square brand mark from public/brand/logo. */

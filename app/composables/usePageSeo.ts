@@ -18,7 +18,7 @@ export function usePageSeo(config: PageSeoConfig) {
     description: config.description,
     ogTitle: title,
     ogDescription: config.description,
-    ogImage: config.ogImage ?? "/og-image.png",
+    ogImage: config.ogImage ?? "/og-image.jpg",
     ogType: config.pageType ?? "website",
     twitterCard: "summary_large_image",
     twitterTitle: title,
