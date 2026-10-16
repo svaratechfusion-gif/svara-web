@@ -1,0 +1,151 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SVARA HOME — 08 · PROJECTS
+   The proof-of-execution section (home/director/SecWork.vue). Kept out of
+   home-director.css only for file size; it is the same system — the `--dx-*`
+   tokens, the dark glass ground, RevealBox's entrances — and is registered
+   straight after it. Everything is scoped under `.dxwk`.
+
+   CLASS NAMES deliberately miss the suffix selectors in svara-controls.css and
+   svara-3d.css (`__card`, `__frame`, `__panel`, `__btn`, `__tile` …), so the
+   player keeps a plain radius and no injected bevel or tilt.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.dxwk { padding-top: 5rem; padding-bottom: 10rem; }
+@media (min-width: 768px) { .dxwk { padding-bottom: 20rem; } }
+
+/* ── a spread: meta + recording ────────────────────────────────────────── */
+/* Phone and tablet: one column, in reading order — index, client, copy, then
+   the recording at full column width. Desktop: the recording takes ~70% and
+   the meta settles against its lower edge; alternate spreads mirror. */
+.dxwk__project { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.25rem; margin-top: 4.5rem; }
+@media (min-width: 768px) { .dxwk__project { gap: 3rem; margin-top: 6.25rem; } }
+.dxwk__project + .dxwk__project { margin-top: 5rem; padding-top: 5rem; border-top: 1px solid rgb(255 255 255 / 0.12); }
+@media (min-width: 768px) { .dxwk__project + .dxwk__project { margin-top: 8.75rem; padding-top: 8.75rem; } }
+@media (min-width: 1024px) {
+  .dxwk__project { grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr); align-items: end; gap: 4.375rem; }
+  .dxwk__project.is-flip { grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); }
+  .dxwk__project.is-flip .dxwk__meta { order: 2; }
+}
+
+/* ── the meta column ───────────────────────────────────────────────────── */
+/* A size container, so the client name can be set as large as its column
+   allows — the longest word ("TECHNOLOGIES") always fits on one line. */
+.dxwk__meta { display: flex; flex-direction: column; gap: 1.75rem; container-type: inline-size; }
+@media (min-width: 1024px) { .dxwk__meta { padding-bottom: 0.25rem; } }
+
+.dxwk__kicker { display: flex; align-items: center; gap: 0.875rem; font-size: 0.8rem; line-height: 1; text-transform: uppercase; }
+.dxwk__index { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; white-space: nowrap; }
+.dxwk__index-n { color: var(--dx-fg); }
+.dxwk__index-of { color: rgb(255 255 255 / 0.38); }
+.dxwk__rule { flex: none; width: 2.5rem; height: 1px; background: rgb(255 255 255 / 0.3); }
+.dxwk__category { color: rgb(255 255 255 / 0.62); letter-spacing: 0.16em; }
+
+.dxwk__client, .dxwk__tagline, .dxwk__desc, .dxwk__kicker {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 2px 26px rgb(0 0 0 / 0.75);
+}
+.dxwk__client {
+  margin: 0; font-weight: 400; line-height: 0.96; letter-spacing: -0.02em;
+  text-transform: uppercase; color: var(--dx-fg);
+  font-size: clamp(2rem, 3.4vw, 3.75rem);
+}
+/* 12.5cqi: Space Mono advances ~0.61em, so a 12-character word fills ~92%. */
+@supports (font-size: 1cqi) { .dxwk__client { font-size: min(12.5cqi, 5.25rem); } }
+
+.dxwk__copy { display: flex; flex-direction: column; gap: 0.875rem; padding-top: 1.5rem; border-top: 1px solid rgb(255 255 255 / 0.14); }
+.dxwk__tagline { margin: 0; font-size: clamp(1.15rem, 1.4vw, 1.6rem); line-height: 1.35; color: rgb(255 255 255 / 0.92); }
+.dxwk__desc { margin: 0; max-width: 26rem; font-size: 1rem; line-height: 1.55; color: rgb(255 255 255 / 0.6); }
+
+/* ── the recording ──────────────────────────────────────────────────────── */
+/* No bezel, no border: the screen itself is the object — the house radius, a
+   hairline edge that only separates it from the ground, and two soft shadows
+   that lift it off the page, with a faint bounce of the page's own blue. Sized
+   from the recording's aspect ratio (inline style), so nothing is cropped and
+   there is no letterbox. */
+.dxwk__screen {
+  position: relative; width: 100%; overflow: hidden;
+  border-radius: var(--dx-radius);
+  background: rgb(255 255 255 / 0.04);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.07),
+    0 1.25rem 2.5rem -1.25rem rgb(0 0 0 / 0.7),
+    0 3.5rem 7rem -2.5rem rgb(0 0 20 / 0.85),
+    0 0 7rem -2rem rgb(64 96 255 / 0.22);
+  transform: translateZ(0);
+  transition: transform 700ms var(--dx-ease-out), box-shadow 700ms var(--dx-ease-out);
+}
+@media (hover: hover) {
+  .dxwk__screen:hover:not(.is-engaged) {
+    transform: translate3d(0, -0.25rem, 0);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.14),
+      0 1.5rem 3rem -1.25rem rgb(0 0 0 / 0.75),
+      0 4rem 8rem -2.5rem rgb(0 0 20 / 0.9),
+      0 0 8rem -2rem rgb(64 96 255 / 0.3);
+  }
+}
+.dxwk__poster, .dxwk__video {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  object-fit: contain;
+}
+.dxwk__video { opacity: 0; transition: opacity 700ms var(--dx-ease-out); }
+.dxwk__video:focus { outline: none; }
+.dxwk__video:focus-visible { outline: 2px solid var(--dx-fg); outline-offset: -2px; }
+.dxwk__screen.is-started .dxwk__video, .dxwk__screen.is-engaged .dxwk__video { opacity: 1; }
+
+/* the way in — the whole screen is the button. The visible mark is small,
+   quiet and low-left (bottom-right belongs to the site's chatbot trigger); it
+   only comes forward on hover or focus. */
+.dxwk__play {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-start;
+  width: 100%; height: 100%; margin: 0; padding: 0.75rem; border: 0; border-radius: 0;
+  background: transparent; color: var(--dx-fg); font: inherit; cursor: pointer;
+}
+@media (min-width: 768px) { .dxwk__play { padding: 1.125rem; } }
+.dxwk__play:focus { outline: none; }
+.dxwk__play:focus-visible { outline: 2px solid var(--dx-fg); outline-offset: -2px; }
+.dxwk__play-mark {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 0.8rem; border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(0 0 20 / 0.5);
+  backdrop-filter: blur(0.625rem); -webkit-backdrop-filter: blur(0.625rem);
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1; text-transform: uppercase;
+  opacity: 0.7;
+  transition: opacity 400ms var(--dx-ease-out), background-color 400ms var(--dx-ease-out), border-color 400ms var(--dx-ease-out);
+}
+.dxwk__play:hover .dxwk__play-mark, .dxwk__play:focus-visible .dxwk__play-mark {
+  opacity: 1; background: rgb(0 0 20 / 0.75); border-color: rgb(255 255 255 / 0.4);
+}
+/* phones: the label would cover a real share of a ~230px-tall recording, so
+   the mark is the icon alone (the button keeps its full accessible name) */
+@media (max-width: 767px) {
+  .dxwk__play:not(.is-primary) .dxwk__play-mark { width: 2.25rem; height: 2.25rem; padding: 0; justify-content: center; }
+  .dxwk__play:not(.is-primary) .dxwk__play-text { display: none; }
+}
+/* no preview running (reduced motion, Save-Data, autoplay refused): the
+   control moves to the centre and becomes the obvious next step */
+.dxwk__play.is-primary { align-items: center; justify-content: center; }
+.dxwk__play.is-primary .dxwk__play-mark { padding: 0.9rem 1.35rem; font-size: 0.85rem; opacity: 1; }
+
+.dxwk__fail {
+  position: absolute; left: 1rem; bottom: 1rem; margin: 0;
+  font-size: 0.85rem; color: rgb(255 255 255 / 0.75);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
+}
+
+/* ── entrances, restrained ─────────────────────────────────────────────── */
+/* The shared recipes (styles/home-director.css) are tuned for single cards.
+   A spread plays four of them in sequence, so here they travel less, blur
+   less, and the recording does not blur at all — a blur over a moving video
+   frame is both the loudest thing on screen and the most expensive. Only the
+   pre-reveal state is overridden; `.is-in` keeps the shared resting state. */
+.dxwk .dx-blur:not(.is-in) { transform: translate3d(0, 0.75rem, 0); filter: blur(0.25rem); }
+.dxwk .dx-blur { transition-duration: 800ms; }
+.dxwk .dx-blur--panel { transition: opacity 1200ms cubic-bezier(0.16, 1, 0.3, 1), transform 1200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.dxwk .dx-blur--panel:not(.is-in) { filter: none; transform: translate3d(0, 2rem, 0) scale(0.985); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dxwk .dx-blur:not(.is-in), .dxwk .dx-blur--panel:not(.is-in) { transform: none; filter: none; }
+  .dxwk__screen, .dxwk__video, .dxwk__play-mark { transition: none; }
+  .dxwk__screen:hover:not(.is-engaged) { transform: none; }
+}

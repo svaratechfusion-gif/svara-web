@@ -32,9 +32,11 @@ import SecDivisions from '~/components/home/director/SecDivisions.vue'
 import SecIndustries from '~/components/home/director/SecIndustries.vue'
 import SecWhy from '~/components/home/director/SecWhy.vue'
 import SecVision from '~/components/home/director/SecVision.vue'
+import SecWork from '~/components/home/director/SecWork.vue'
 import SecContact from '~/components/home/director/SecContact.vue'
 import Footer from '~/components/footer/Footer.vue'
 import { homeSeo } from '~~/lib/content/home'
+import { heldProgress } from '~~/lib/scroll-hold'
 
 definePageMeta({ layout: 'evolve' })
 
@@ -65,10 +67,28 @@ useSeoMeta({
 // One ScrollTrigger over the whole page, scrubbed, piping progress straight into
 // the scene. Imperative on purpose: a reactive write here would re-render the
 // page on every scroll frame.
+//
+// THE HOLD. The eleven chapters are spread evenly over page progress, so any
+// section added to the page would drag every later chapter earlier. Projects
+// (#work) is therefore taken OUT of the journey: while it scrolls past, the
+// camera holds where the Vision left it, and the progress either side of it is
+// exactly what it was before the section existed.
 const canvasRef = ref<InstanceType<typeof EvolveCanvasLayer> | null>(null)
 const pageRef = ref<HTMLElement | null>(null)
 const lifting = ref(false)
 let st: ScrollTrigger | null = null
+let workResize: ResizeObserver | null = null
+/** The scroll span (px from the trigger start) the camera holds through. */
+let hold = { from: 0, length: 0 }
+
+function measureHold(start: number): void {
+  const work = document.getElementById('work')
+  if (!work) { hold = { from: 0, length: 0 }; return }
+  // From the moment its top enters at the bottom of the viewport, for exactly
+  // its own height — the extra scroll the section adds to the page.
+  const top = work.getBoundingClientRect().top + window.scrollY
+  hold = { from: top - window.innerHeight - start, length: work.offsetHeight }
+}
 
 // one delegated pointer light for every glass panel on the page
 useCardSpotlight(pageRef)
@@ -82,8 +102,9 @@ onMounted(() => {
     start: 'top top',
     end: 'bottom bottom',
     scrub: true,
+    onRefresh: self => measureHold(self.start),
     onUpdate: (self) => {
-      const p = self.progress
+      const p = heldProgress(self.scroll() - self.start, self.end - self.start, hold.from, hold.length)
       canvasRef.value?.setProgress(p)
       // The veil: none through the hero, then up to half, so the head reads as
       // atmosphere behind copy instead of competing with it. A custom property
@@ -93,9 +114,27 @@ onMounted(() => {
     },
   })
   ScrollTrigger.refresh()
+
+  // The section's height settles after mount (web font, container-sized type),
+  // and ScrollTrigger does not watch element sizes — so a stale height would
+  // leave the hold, and every chapter after it, slightly off. Re-measure on any
+  // change; the first callback only reports the initial size.
+  const work = document.getElementById('work')
+  if (work) {
+    let lastHeight = work.offsetHeight
+    workResize = new ResizeObserver(() => {
+      if (work.offsetHeight === lastHeight) return
+      lastHeight = work.offsetHeight
+      ScrollTrigger.refresh()
+    })
+    workResize.observe(work)
+  }
 })
 
-onBeforeUnmount(() => { st?.kill() })
+onBeforeUnmount(() => {
+  st?.kill()
+  workResize?.disconnect()
+})
 </script>
 
 <template>
@@ -125,6 +164,7 @@ onBeforeUnmount(() => { st?.kill() })
       <SecIndustries />
       <SecWhy />
       <SecVision />
+      <SecWork />
       <SecContact />
       <Footer />
     </div>
