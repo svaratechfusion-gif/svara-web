@@ -49,11 +49,12 @@ const props = defineProps<{ pinned?: boolean }>()
 //   /about       styles/asme.css         #000
 //   /divisions   styles/divisions-halftone.css --halftone-bg #04070F
 //   /careers     styles/careers-harness.css    #070707
+//   /projects    styles/projects.css           #01020b
 // Everything else (incl. /ecosystem, now the white Clarix page, and
 // /contact · /industries) is a light ground.
 const DARK_GROUND = new Set([
   '/', '/products', '/technology', '/architecture',
-  '/investors', '/blog', '/about', '/divisions', '/contact', '/careers',
+  '/investors', '/blog', '/about', '/divisions', '/contact', '/careers', '/projects',
 ])
 // This site routes with a trailing slash (`/technology` 301s to `/technology/`),
 // so the raw path never matches a bare entry. Normalise before the lookup.
@@ -459,6 +460,12 @@ watch(() => route.fullPath, () => { if (open.value) closeMenu() })
 }
 .gnav__island-menu:hover,
 .gnav__island-connect:hover { background: var(--gnav-notch-hover); }
+/* Touch targets: the visible controls are 22–34px tall, but each one's HIT
+   AREA runs the slab's full height (≥48px) — invisible, so nothing moves. */
+.gnav__island-logo, .gnav__island-menu, .gnav__island-connect { position: relative; }
+.gnav__island-logo::after, .gnav__island-menu::after, .gnav__island-connect::after {
+  content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 48px; transform: translateY(-50%);
+}
 
 /* Which set is live. The three-slab layout is the desktop composition; below
    1280 it would crowd, so the island takes over. */
@@ -514,7 +521,7 @@ watch(() => route.fullPath, () => { if (open.value) closeMenu() })
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* gap scales with height so all 11 links + socials always fit one viewport */
+  /* gap scales with height so all 13 links + socials always fit one viewport */
   gap: clamp(1px, 0.5vh, 12px);
   text-align: center;
 }
@@ -527,8 +534,10 @@ watch(() => route.fullPath, () => { if (open.value) closeMenu() })
   padding: 2px 4px;
   font-family: var(--font-sans);
   /* height-aware so the full list stays inside the viewport and centered;
-     reaches the editorial 60–72px range on tall screens, shrinks on short ones */
-  font-size: clamp(30px, min(6vw, 5.6vh), 68px);
+     reaches the editorial 60–68px range on tall screens, shrinks on short ones.
+     4.8vh is sized for THIRTEEN links (Projects made it 13): at 5.6vh the list
+     ran into the social row on a 760px-tall viewport. */
+  font-size: clamp(30px, min(6vw, 4.8vh), 68px);
   font-weight: var(--weight-bold);
   letter-spacing: -0.03em;
   line-height: 1.06;

@@ -33,6 +33,7 @@ import SecIndustries from '~/components/home/director/SecIndustries.vue'
 import SecWhy from '~/components/home/director/SecWhy.vue'
 import SecVision from '~/components/home/director/SecVision.vue'
 import SecWork from '~/components/home/director/SecWork.vue'
+import SecBranding from '~/components/home/director/SecBranding.vue'
 import SecContact from '~/components/home/director/SecContact.vue'
 import Footer from '~/components/footer/Footer.vue'
 import { homeSeo } from '~~/lib/content/home'
@@ -70,24 +71,31 @@ useSeoMeta({
 //
 // THE HOLD. The eleven chapters are spread evenly over page progress, so any
 // section added to the page would drag every later chapter earlier. Projects
-// (#work) is therefore taken OUT of the journey: while it scrolls past, the
-// camera holds where the Vision left it, and the progress either side of it is
-// exactly what it was before the section existed.
+// (#work) and Branding (#branding-work) are therefore taken OUT of the journey:
+// while they scroll past, the camera holds where the Vision left it, and the
+// progress either side of them is exactly what it was before they existed.
 const canvasRef = ref<InstanceType<typeof EvolveCanvasLayer> | null>(null)
 const pageRef = ref<HTMLElement | null>(null)
 const lifting = ref(false)
 let st: ScrollTrigger | null = null
-let workResize: ResizeObserver | null = null
+let heldResize: ResizeObserver | null = null
+/** The consecutive sections the camera holds through, first to last. */
+const HELD = ['work', 'branding-work']
 /** The scroll span (px from the trigger start) the camera holds through. */
 let hold = { from: 0, length: 0 }
 
+function heldSections(): HTMLElement[] {
+  return HELD.map(id => document.getElementById(id)).filter((el): el is HTMLElement => !!el)
+}
+
 function measureHold(start: number): void {
-  const work = document.getElementById('work')
-  if (!work) { hold = { from: 0, length: 0 }; return }
-  // From the moment its top enters at the bottom of the viewport, for exactly
-  // its own height — the extra scroll the section adds to the page.
-  const top = work.getBoundingClientRect().top + window.scrollY
-  hold = { from: top - window.innerHeight - start, length: work.offsetHeight }
+  const held = heldSections()
+  if (!held.length) { hold = { from: 0, length: 0 }; return }
+  // From the moment the first one's top enters at the bottom of the viewport,
+  // for exactly their combined height — the extra scroll they add to the page.
+  const top = held[0]!.getBoundingClientRect().top + window.scrollY
+  const bottom = held[held.length - 1]!.getBoundingClientRect().bottom + window.scrollY
+  hold = { from: top - window.innerHeight - start, length: bottom - top }
 }
 
 // one delegated pointer light for every glass panel on the page
@@ -119,21 +127,22 @@ onMounted(() => {
   // and ScrollTrigger does not watch element sizes — so a stale height would
   // leave the hold, and every chapter after it, slightly off. Re-measure on any
   // change; the first callback only reports the initial size.
-  const work = document.getElementById('work')
-  if (work) {
-    let lastHeight = work.offsetHeight
-    workResize = new ResizeObserver(() => {
-      if (work.offsetHeight === lastHeight) return
-      lastHeight = work.offsetHeight
+  const held = heldSections()
+  if (held.length) {
+    const total = (): number => held.reduce((a, el) => a + el.offsetHeight, 0)
+    let lastHeight = total()
+    heldResize = new ResizeObserver(() => {
+      if (total() === lastHeight) return
+      lastHeight = total()
       ScrollTrigger.refresh()
     })
-    workResize.observe(work)
+    held.forEach(el => heldResize!.observe(el))
   }
 })
 
 onBeforeUnmount(() => {
   st?.kill()
-  workResize?.disconnect()
+  heldResize?.disconnect()
 })
 </script>
 
@@ -165,6 +174,7 @@ onBeforeUnmount(() => {
       <SecWhy />
       <SecVision />
       <SecWork />
+      <SecBranding />
       <SecContact />
       <Footer />
     </div>

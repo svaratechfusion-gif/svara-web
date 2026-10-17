@@ -3,7 +3,7 @@
  * 08 · PROJECTS — proof of execution, between the vision and the close.
  * The page has said what SVARA builds; here it shows two things it has shipped,
  * both web development. The recordings are the imagery — no mockups, no
- * metrics. Branding work belongs to its own future section, not this one.
+ * metrics. Branding work has its own section straight after (SecBranding).
  * Content and media live in lib/content/selected-work.ts.
  */
 import { ref, onMounted, onBeforeUnmount } from 'vue'

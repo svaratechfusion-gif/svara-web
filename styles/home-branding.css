@@ -1,0 +1,163 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SVARA HOME — 09 · BRANDING
+   The identity teaser (home/director/SecBranding.vue + director/branding/*).
+   Same system as Projects (`--dx-*` tokens, RevealBox entrances, the shared
+   section head) so both read as SVARA — but where Projects is screens and
+   motion, this is paper and form: brand pages hung as an exhibition, hairline
+   captions, each brand's own accent, and each brand's own world behind it.
+
+   LAYERING. The atmosphere (BrandingAtmosphere, shared with /projects) is fixed
+   at z-index -2 inside the isolated `.dx__stage`: above the humanoid (-3) and
+   the scroll veil, below the film grain (-1) and every line of copy.
+
+   CLASS NAMES deliberately miss the suffix selectors in svara-controls.css and
+   svara-3d.css (`__card`, `__frame`, `__panel`, `__cta`, `__btn` …).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.dxbr { padding-top: 5rem; padding-bottom: 8rem; }
+@media (min-width: 768px) { .dxbr { padding-bottom: 12rem; } }
+
+.pjbr-atmos.dxbr__atmos { z-index: -2; }
+.dxbr__atmos .pjbr-atmos__grain { display: none; }
+
+/* ── one brand ──────────────────────────────────────────────────────────── */
+.dxbr__project { position: relative; margin-top: 5rem; }
+@media (min-width: 768px) { .dxbr__project { margin-top: 8rem; } }
+
+/* PHONE / TABLET: one editorial column in reading order —
+   index + name → opening page → discipline + line + link → the system */
+.dxbr__body { display: flex; flex-direction: column; gap: 2rem; }
+.dxbr__meta, .dxbr__meta-in { display: contents; }
+.dxbr__head { order: 1; }
+.dxbr__lead-wrap { order: 2; }
+.dxbr__details { order: 3; }
+.dxbr__seq { order: 4; display: flex; flex-direction: column; gap: 2.5rem; margin-top: 1.5rem; }
+
+.dxbr__kicker {
+  display: flex; align-items: center; gap: 0.875rem; margin: 0 0 1.5rem;
+  font-size: 0.8rem; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(255 255 255 / 0.62);
+}
+.dxbr__index { color: var(--dx-fg); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.dxbr__index-of { color: rgb(255 255 255 / 0.38); }
+.dxbr__rule { flex: none; width: 2.5rem; height: 1px; background: var(--br-accent); }
+
+/* the head is a size container so the name is set as large as its column
+   allows; "TECHNOLOGIES" (12 glyphs) is the longest word and always fits */
+.dxbr__head { container-type: inline-size; }
+.dxbr__name {
+  margin: 0; font-weight: 400; line-height: 0.94; letter-spacing: -0.03em; text-transform: uppercase;
+  color: var(--dx-fg); font-size: clamp(2.25rem, 9vw, 4.5rem);
+}
+@supports (font-size: 1cqi) { .dxbr__name { font-size: min(12.5cqi, 6.25rem); } }
+
+.dxbr__details { display: flex; flex-direction: column; gap: 0.875rem; padding-top: 1.5rem; border-top: 1px solid rgb(255 255 255 / 0.14); }
+.dxbr__category { margin: 0; font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--br-accent); }
+.dxbr__desc { margin: 0; max-width: 26rem; font-size: 1.05rem; line-height: 1.55; color: rgb(255 255 255 / 0.72); }
+
+.dxbr__name, .dxbr__desc, .dxbr__kicker, .dxbr__category, .dxbr__caption {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 22px rgb(0 0 0 / 0.6);
+}
+
+/* the restrained link: a line of type, an arrow, and the brand's accent
+   drawn underneath on approach — no button */
+.dxbr__link {
+  position: relative; display: inline-flex; align-self: flex-start; align-items: center; gap: 0.75rem;
+  min-height: 44px; margin-top: 0.75rem; padding: 0.5rem 0; color: var(--dx-fg); text-decoration: none;
+  font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase;
+}
+.dxbr__link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--br-accent, rgb(255 255 255 / 0.6)); transform: scaleX(0.28); transform-origin: left;
+  transition: transform 700ms var(--dx-ease-out);
+}
+.dxbr__link:hover::after, .dxbr__link:focus-visible::after { transform: scaleX(1); }
+.dxbr__link-arrow { transition: transform 500ms var(--dx-ease-out); }
+.dxbr__link:hover .dxbr__link-arrow, .dxbr__link:focus-visible .dxbr__link-arrow { transform: translateX(0.375rem); }
+.dxbr__link:focus { outline: none; }
+.dxbr__link:focus-visible { outline: 2px solid var(--dx-fg); outline-offset: 4px; }
+
+/* ── a page of the document ─────────────────────────────────────────────── */
+/* the page's own 16:9, the image contained inside an identical ratio: never
+   cropped, never stretched, and the box is there before the image is */
+.dxbr__visual { margin: 0; }
+.dxbr__art {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 4px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.07), 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.7), 0 4rem 8rem -3rem rgb(0 0 0 / 0.75);
+}
+.dxbr__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; transition: opacity 800ms var(--dx-ease-out); user-select: none; }
+.dxbr__img.is-loaded { opacity: 1; }
+.dxbr__caption {
+  display: flex; align-items: center; gap: 0.75rem; margin-top: 0.875rem;
+  font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(255 255 255 / 0.6);
+}
+.dxbr__caption-n { color: var(--dx-fg); font-variant-numeric: tabular-nums; }
+.dxbr__caption-rule { width: 1.5rem; height: 1px; background: var(--br-accent); }
+
+/* ── the pass between two brands: the next palette emerging ─────────────── */
+.dxbr__pass { display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; min-height: 40vh; margin-bottom: 3rem; }
+.dxbr__pass-label { margin: 0; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgb(255 255 255 / 0.55); }
+.dxbr__palette { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 0.75rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 768px) { .dxbr__palette { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
+.dxbr__swatch { display: flex; flex-direction: column; gap: 0.625rem; min-width: 0; }
+.dxbr__swatch-bar { display: block; height: 0.375rem; border-radius: 1px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22); transform-origin: left; }
+.dxbr__swatch-name { font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(255 255 255 / 0.6); overflow-wrap: anywhere; }
+
+.dxbr__end { display: flex; justify-content: center; margin-top: 6rem; }
+.dxbr__link--end { font-size: 0.9rem; --br-accent: rgb(255 255 255 / 0.7); }
+
+/* ── DESKTOP: the exhibition ────────────────────────────────────────────── */
+/* From 1200px, not 1024: below that the hung pages of the system would drop
+   to ~300px and a brand page stops being readable. 1024–1199 keeps the large
+   single column (its scroll motion still runs). */
+@media (min-width: 1200px) {
+  .dxbr__project { margin-top: 10rem; }
+  /* BRANDING lands on its own before the first brand arrives */
+  .dxbr__project:first-of-type { margin-top: 16rem; }
+  .dxbr__pass { min-height: 70vh; margin-bottom: 4rem; }
+  .dxbr__body {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
+    grid-template-rows: auto auto; column-gap: 4.5rem; row-gap: 0; align-items: start;
+  }
+  .dxbr__project.is-flip .dxbr__body { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); }
+
+  /* the meta holds still while the brand's pages travel past it */
+  .dxbr__meta { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: stretch; }
+  .dxbr__project.is-flip .dxbr__meta { grid-column: 2; }
+  .dxbr__meta-in { display: flex; flex-direction: column; gap: 2rem; position: sticky; top: 22vh; }
+  .dxbr__head, .dxbr__details { order: 0; }
+
+  .dxbr__lead-wrap { grid-column: 2; grid-row: 1; order: 0; }
+  .dxbr__seq { grid-column: 2; grid-row: 2; order: 0; }
+  .dxbr__project.is-flip .dxbr__lead-wrap, .dxbr__project.is-flip .dxbr__seq { grid-column: 1; }
+
+  /* oversized: the opening page runs past its column into the margin */
+  .dxbr__lead { width: calc(100% + 2.5rem); }
+  .dxbr__project.is-flip .dxbr__lead { margin-left: -2.5rem; }
+  .dxbr__lead { transform-origin: 50% 60%; will-change: transform, clip-path; }
+
+  /* the system, hung asymmetrically: four widths, four offsets, overlapping
+     rows — a wall, not a grid */
+  .dxbr__seq { display: block; margin-top: 9rem; }
+  .dxbr__seq .dxbr__visual { will-change: transform; }
+  .dxbr__visual--1 { width: 72%; }
+  .dxbr__visual--2 { width: 60%; margin: -5rem 0 0 auto; }
+  .dxbr__visual--3 { width: 64%; margin: 4rem 0 0 8%; }
+  .dxbr__visual--4 { width: 70%; margin: -4rem 0 0 auto; }
+  .dxbr__project.is-flip .dxbr__visual--1 { margin-left: auto; }
+  .dxbr__project.is-flip .dxbr__visual--2 { margin-left: 0; }
+  .dxbr__project.is-flip .dxbr__visual--3 { margin-left: auto; margin-right: 8%; }
+  .dxbr__project.is-flip .dxbr__visual--4 { margin-left: 0; }
+  .dxbr__seq .dxbr__visual:nth-child(even) { position: relative; z-index: 1; }
+
+  .dxbr__name { font-size: min(12.5cqi, 6.25rem); }
+}
+
+/* ── entrances, restrained (as in Projects) ─────────────────────────────── */
+.dxbr .dx-blur:not(.is-in) { transform: translate3d(0, 0.75rem, 0); filter: blur(0.25rem); }
+.dxbr .dx-blur { transition-duration: 800ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dxbr .dx-blur:not(.is-in) { transform: none; filter: none; }
+  .dxbr__img, .dxbr__link::after, .dxbr__link-arrow { transition: none; }
+}

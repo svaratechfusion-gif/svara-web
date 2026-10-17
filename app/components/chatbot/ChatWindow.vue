@@ -1,16 +1,23 @@
 <script setup lang="ts">
-// SVARA AI — chat panel. Strict 3-row flex: header (fixed) / message viewport (the
-// only scroller) / input (fixed). A translucent light surface with an extremely subtle
-// internal grid — engineered, not a HUD. Expands from the trigger corner. State is
-// owned by the parent (useSvaraChat); this component stays presentational.
+// SVARA AI — the assistant panel. Deep-navy glass, a hairline frame, and a whisper
+// of the site's blueprint grid: it reads as part of the SVARA interface rather than
+// a third-party widget. Strict three-row flex: header / message viewport (the only
+// scroller) / input. Opens from the launcher's corner with opacity, rise, a 3%
+// scale and a short blur that clears — restrained, no spring. State is owned by
+// the parent; this component stays presentational.
 import { motion } from 'motion-v'
 import ChatHeader from './ChatHeader.vue'
 import ChatMessages from './ChatMessages.vue'
 import ChatInput from './ChatInput.vue'
 import type { ChatMessage, Suggestion } from '~~/lib/chatbot'
+import type { MascotState } from '~~/lib/mascot/states'
 
-defineProps<{ messages: ChatMessage[], status: 'idle' | 'processing', suggestions: Suggestion[] }>()
-defineEmits<{ send: [text: string], minimize: [], close: [] }>()
+defineProps<{ messages: ChatMessage[], status: 'idle' | 'processing', suggestions: Suggestion[], mascot: MascotState }>()
+defineEmits<{ send: [text: string], close: [], typing: [] }>()
+
+// Reduced motion: the panel simply appears (this component is client-only).
+const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const transition = reduced ? { duration: 0 } : { duration: 0.42, ease: [0.16, 1, 0.3, 1] }
 </script>
 
 <template>
@@ -18,16 +25,16 @@ defineEmits<{ send: [text: string], minimize: [], close: [] }>()
     class="cw"
     role="dialog"
     aria-modal="false"
-    aria-label="SVARA AI assistant"
-    :initial="{ opacity: 0, scale: 0.94, y: 16 }"
-    :animate="{ opacity: 1, scale: 1, y: 0 }"
-    :exit="{ opacity: 0, scale: 0.94, y: 16 }"
-    :transition="{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }"
+    aria-labelledby="svara-ai-title"
+    :initial="{ opacity: 0, scale: 0.97, y: 18, filter: 'blur(6px)' }"
+    :animate="{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }"
+    :exit="{ opacity: 0, scale: 0.97, y: 14, filter: 'blur(4px)' }"
+    :transition="transition"
   >
-    <!-- extremely subtle internal grid (opacity well below 0.04) -->
     <div class="cw__grid" aria-hidden="true" />
+    <div class="cw__glow" aria-hidden="true" />
 
-    <ChatHeader @minimize="$emit('minimize')" @close="$emit('close')" />
+    <ChatHeader :mascot="mascot" :status="status" @close="$emit('close')" />
     <ChatMessages
       :messages="messages"
       :status="status"
@@ -35,59 +42,64 @@ defineEmits<{ send: [text: string], minimize: [], close: [] }>()
       @send="$emit('send', $event)"
       @close="$emit('close')"
     />
-    <ChatInput :disabled="status === 'processing'" @send="$emit('send', $event)" />
+    <ChatInput :disabled="status === 'processing'" @send="$emit('send', $event)" @typing="$emit('typing')" />
   </motion.section>
 </template>
 
 <style scoped>
 .cw {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 1; /* within the 9999 chatbot layer */
-  width: 460px;
-  height: min(720px, calc(100vh - 32px));
-  max-height: calc(100dvh - 32px);
+  right: max(20px, env(safe-area-inset-right, 0px) + 12px);
+  bottom: max(18px, env(safe-area-inset-bottom, 0px) + 10px);
+  z-index: 1;
+  width: 440px;
+  height: min(700px, calc(100dvh - 36px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transform-origin: bottom right; /* expands from the trigger corner */
-  border-radius: 22px;
-  border: 1px solid var(--sv-border, #d9e0ea);
-  background: var(--sv-surface, #f7f9fc);
+  transform-origin: 92% 100%; /* opens out of the launcher */
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    linear-gradient(180deg, rgba(22, 36, 90, 0.5), rgba(8, 14, 38, 0) 34%),
+    rgba(8, 14, 38, 0.9);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  backdrop-filter: blur(22px) saturate(1.25);
   box-shadow:
-    0 28px 80px -30px rgba(15, 27, 77, 0.34),
-    0 2px 10px rgba(15, 27, 77, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    0 40px 90px -36px rgba(2, 6, 20, 0.9),
+    0 0 0 1px rgba(5, 10, 30, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--sv-ink);
 }
-
-/* subtle internal grid — reads as engineered texture, never a HUD */
+/* the site's blueprint grid, at a whisper, fading down the panel */
 .cw__grid {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(15, 27, 77, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 27, 77, 0.035) 1px, transparent 1px);
-  background-size: 30px 30px;
-  -webkit-mask-image: radial-gradient(130% 100% at 50% 0%, #000 30%, transparent 90%);
-  mask-image: radial-gradient(130% 100% at 50% 0%, #000 30%, transparent 90%);
+    linear-gradient(to right, rgba(128, 176, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(128, 176, 255, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(120% 80% at 50% 0%, #000 20%, transparent 80%);
+  mask-image: radial-gradient(120% 80% at 50% 0%, #000 20%, transparent 80%);
 }
+/* one soft light behind the mascot, top-left — the panel's only illumination */
+.cw__glow {
+  position: absolute; left: -60px; top: -80px; width: 260px; height: 220px; z-index: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(93, 143, 190, 0.22), transparent);
+}
+.cw > :not(.cw__grid):not(.cw__glow) { position: relative; z-index: 1; }
 
-/* header / messages / input sit above the grid */
-.cw > :not(.cw__grid) { position: relative; z-index: 1; }
-
-/* ── Mobile: panel nearly fills the viewport, 10px margins ── */
 @media (max-width: 560px) {
   .cw {
-    right: 10px;
-    bottom: 10px;
-    left: 10px;
-    top: 10px;
+    left: max(10px, env(safe-area-inset-left, 0px) + 6px);
+    right: max(10px, env(safe-area-inset-right, 0px) + 6px);
+    top: max(10px, env(safe-area-inset-top, 0px) + 6px);
+    bottom: max(10px, env(safe-area-inset-bottom, 0px) + 6px);
     width: auto;
     height: auto;
-    max-height: calc(100dvh - 20px);
+    border-radius: 18px;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8, 14, 38, 0.97); }
 }
 </style>

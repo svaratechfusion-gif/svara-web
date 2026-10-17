@@ -17,6 +17,7 @@ export const primaryNav: NavItem[] = [
   { label: 'Technology', to: '/technology' },
   { label: 'Architecture', to: '/architecture' },
   { label: 'Industries', to: '/industries' },
+  { label: 'Projects', to: '/projects' },
   { label: 'About', to: '/about' },
   { label: 'Investors', to: '/investors' },
   { label: 'Careers', to: '/careers' },

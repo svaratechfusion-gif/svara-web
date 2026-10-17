@@ -15,6 +15,7 @@ import { SITE_URL, ORGANIZATION_NAME } from '~~/lib/seo/site'
 import { homePlatforms } from '~~/lib/content/home'
 import { platformContent } from '~~/lib/content/platform'
 import { INDUSTRIES } from '~~/app/utils/industries-page'
+import { workProjects } from '~~/lib/content/selected-work'
 
 const line = (name: string, href: string, desc: string) =>
   `- [${name}](${SITE_URL}${href}): ${desc}`
@@ -25,6 +26,10 @@ export default defineEventHandler((event) => {
 
   const products = homePlatforms
     .map(p => line(p.name, p.to, p.description))
+    .join('\n')
+
+  const projects = workProjects
+    .map(p => `- ${p.client} (${p.category}): ${p.description}`)
     .join('\n')
 
   const industries = INDUSTRIES
@@ -56,6 +61,12 @@ ${products}
 ## Industries
 
 ${industries}
+
+## Projects
+
+Web development work designed and engineered by SVARA, shown at ${SITE_URL}/projects:
+
+${projects}
 
 ## Company
 

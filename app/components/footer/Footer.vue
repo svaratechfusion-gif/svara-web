@@ -20,7 +20,7 @@ import { primaryNav } from '~~/lib/navigation'
 const route = useRoute()
 const consentConsole = useConsentConsole()
 // /ecosystem is NOT here any more — it is the site's white Clarix page now.
-const DARK_FOOTER = new Set(['/', '/investors', '/architecture', '/technology', '/blog', '/divisions', '/contact', '/careers'])
+const DARK_FOOTER = new Set(['/', '/investors', '/architecture', '/technology', '/blog', '/divisions', '/contact', '/careers', '/projects'])
 // The site routes with a trailing slash (`/divisions` 301s to `/divisions/`),
 // so the raw path does not always match a bare entry. Normalise first.
 const footerTheme = computed(() => {

@@ -7,7 +7,8 @@ import { motion } from 'motion-v'
 import { ArrowUp } from '@lucide/vue'
 
 const props = defineProps<{ disabled?: boolean }>()
-const emit = defineEmits<{ send: [text: string] }>()
+// `typing` lets the mascot glance down at the field while the visitor writes
+const emit = defineEmits<{ send: [text: string], typing: [] }>()
 
 const text = ref('')
 const field = ref<HTMLTextAreaElement | null>(null)
@@ -49,7 +50,7 @@ onMounted(() => nextTick(() => field.value?.focus()))
         placeholder="Ask SVARA anything..."
         aria-label="Message SVARA AI"
         :disabled="disabled"
-        @input="grow"
+        @input="grow(); emit('typing')"
         @keydown="onKeydown"
       />
       <motion.button
@@ -71,74 +72,37 @@ onMounted(() => nextTick(() => field.value?.focus()))
 </template>
 
 <style scoped>
-.ci {
-  flex: 0 0 auto;
-  padding: 12px 14px 14px;
-  border-top: 1px solid var(--sv-border-soft, rgba(15, 27, 77, 0.08));
-  background: linear-gradient(0deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.5));
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
+.ci { flex: 0 0 auto; padding: 12px 14px max(12px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--sv-line); }
 .ci__field {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  min-height: 56px;
-  box-sizing: border-box;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(93, 143, 190, 0.35);
-  border-radius: 16px;
-  padding: 9px 9px 9px 15px;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  display: flex; align-items: flex-end; gap: 8px; min-height: 54px; box-sizing: border-box;
+  padding: 8px 8px 8px 14px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
 }
 .ci__field:focus-within {
-  border-color: color-mix(in srgb, var(--sv-blue, #5d8fbe) 85%, transparent);
-  box-shadow: 0 0 0 3px rgba(93, 143, 190, 0.16);
+  border-color: rgba(118, 168, 214, 0.6);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 3px rgba(118, 168, 214, 0.14);
 }
-
 .ci__input {
-  flex: 1 1 auto;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  resize: none;
-  background: transparent;
-  color: var(--sv-navy, #0f1b4d);
-  font-size: 13.5px;
-  line-height: 1.5;
-  max-height: 92px;
-  padding: 6px 0;
+  flex: 1 1 auto; min-width: 0; border: 0; outline: 0; resize: none; background: transparent;
+  color: var(--sv-ink); font-size: 14px; line-height: 1.5; max-height: 92px; padding: 7px 0;
 }
-.ci__input::placeholder { color: color-mix(in srgb, var(--sv-navy, #0f1b4d) 38%, transparent); }
-.ci__input:disabled { opacity: 0.6; }
-
+.ci__input::placeholder { color: rgba(214, 226, 248, 0.42); }
+.ci__input:disabled { opacity: 0.55; }
 .ci__send {
-  flex-shrink: 0;
-  display: inline-grid;
-  place-items: center;
-  width: 38px; height: 38px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--sv-navy, #0f1b4d);
-  color: #fff;
-  cursor: pointer;
-  transition: background 160ms ease, opacity 160ms ease;
+  flex-shrink: 0; display: inline-grid; place-items: center;
+  width: 38px; height: 38px; border: 0; border-radius: 11px;
+  background: #e4eaf6; color: #0f1b4d; cursor: pointer;
+  transition: background-color 160ms ease, opacity 160ms ease;
 }
-.ci__send:hover:not(:disabled) { background: var(--sv-navy-2, #1d2e6d); }
-.ci__send:disabled { opacity: 0.32; cursor: default; }
-.ci__send:focus-visible { outline: 2px solid var(--sv-blue, #5d8fbe); outline-offset: 2px; }
-
+.ci__send:hover:not(:disabled) { background: #ffffff; }
+.ci__send:disabled { opacity: 0.28; cursor: default; }
+.ci__send:focus-visible { outline: 2px solid var(--sv-blue-2); outline-offset: 2px; }
 .ci__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 9px 4px 0;
-  font-size: 8.5px;
-  letter-spacing: 0.12em;
-  color: var(--sv-muted, rgba(15, 27, 77, 0.38));
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 9px 4px 0; font-size: 8.5px; letter-spacing: 0.14em; color: var(--sv-ink-faint);
 }
-.ci__footer span:last-child { color: color-mix(in srgb, var(--sv-blue, #5d8fbe) 55%, var(--sv-muted) 45%); }
 @media (max-width: 380px) { .ci__footer span:last-child { display: none; } }
 </style>

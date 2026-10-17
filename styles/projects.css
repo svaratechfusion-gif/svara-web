@@ -1,0 +1,426 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   /projects — the immersive project showcase (app/pages/projects.vue).
+   Everything scoped under `.pj`. Registered after home-work.css, whose player
+   styles (.dxwk__*) the reels reuse.
+
+   UNITS ARE PX / VW / CQI. This route sits on the site's 12px root, so rem
+   copied from the homepage (whose root is vw-based) would come out 25% small.
+   Display type is sized in container units (cqi) against its own column, so the
+   longest word always fits on one line at every width, 320 → 1920.
+
+   CLASS NAMES avoid the suffix selectors in svara-controls / svara-3d /
+   svara-shapes (`__frame`, `__card`, `__panel`, `__cat`, `__tile` …) — except
+   the CTA links, which end in `__btn` ON PURPOSE so they take the house control
+   geometry (9px octagon + inset outline) like every other button on the site.
+
+   MOTION TIERS (lib/projects/motion.ts): the pinned "rich" layout below only
+   exists inside (min-width:1024px) and (prefers-reduced-motion:no-preference).
+   Outside it the same markup is a plain, finished, single-column composition.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pj {
+  --pj-bg: #01020b;
+  --pj-ink: #ffffff;
+  --pj-dim: rgb(255 255 255 / 0.64);
+  --pj-faint: rgb(255 255 255 / 0.4);
+  --pj-line: rgb(255 255 255 / 0.12);
+  --pj-gut: clamp(16px, 4.2vw, 64px);
+  --pj-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --pj-aspect: 1.538;
+  /* the shared reel (.dxwk__screen) reads these homepage tokens */
+  --dx-radius: 16px;
+  --dx-fg: #ffffff;
+  --dx-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+
+  position: relative;
+  color: var(--pj-ink);
+  overflow-x: clip;
+}
+.pj *, .pj *::before, .pj *::after { box-sizing: border-box; }
+
+/* THE GROUND. Fixed, because the shared footer is transparent and renders
+   outside this root — without it the dark footer ink would sit on the site's
+   default light body. (Same reason /careers does this; /projects is in the dark
+   route lists for the nav notch, the consent layer and the footer.) */
+/* z-index -1, not lower: the default layout's light BackgroundCanvas is also a
+   fixed -1 layer, and only coming LATER in the DOM at the same level puts this
+   ground above it. The atmosphere follows it, so it paints on top again. */
+.pj::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--pj-bg); pointer-events: none; }
+
+/* ── atmosphere: two lights cross-faded by data-tone, plus a quiet lattice ── */
+.pj__atmos { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.pj__light { position: absolute; inset: 0; opacity: 0; transition: opacity 1600ms var(--pj-ease); }
+.pj__light--blue {
+  background:
+    radial-gradient(55% 45% at 72% 36%, rgb(64 96 255 / 0.2), transparent 70%),
+    radial-gradient(40% 40% at 12% 88%, rgb(32 64 200 / 0.14), transparent 70%);
+}
+.pj__light--teal {
+  background:
+    radial-gradient(55% 45% at 26% 40%, rgb(36 140 170 / 0.17), transparent 70%),
+    radial-gradient(40% 40% at 88% 82%, rgb(40 100 210 / 0.13), transparent 70%);
+}
+.pj[data-tone="none"] .pj__light--blue { opacity: 0.55; }
+.pj[data-tone="blue"] .pj__light--blue { opacity: 1; }
+.pj[data-tone="teal"] .pj__light--teal { opacity: 1; }
+.pj__grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgb(128 176 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(128 176 255 / 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(80% 70% at 50% 40%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(80% 70% at 50% 40%, #000 30%, transparent 85%);
+}
+
+/* shared small-caps label voice */
+.pjh__eyebrow, .pji__label, .pji__hint, .pji__kind, .pjc__kicker, .pjn__label, .pjn__row dt,
+.pjt__label, .pjt__kind, .pjb__eyebrow, .pjm__state, .pjc__caption, .pjr__tick {
+  font-size: 12px; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase;
+}
+
+/* ═══ HERO ════════════════════════════════════════════════════════════════ */
+.pjh {
+  position: relative; min-height: 100svh; display: flex; align-items: flex-end;
+  padding: 120px var(--pj-gut) clamp(28px, 5vh, 56px); overflow: hidden;
+}
+.pjh__field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pjh__inner { position: relative; width: 100%; }
+.pjh__eyebrow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 0 0 clamp(10px, 2vh, 22px); color: var(--pj-dim); }
+.pjh__meta { color: var(--pj-faint); }
+.pjh__title {
+  margin: 0; font-weight: 400; line-height: 0.82; letter-spacing: -0.045em; text-transform: uppercase;
+  font-size: clamp(54px, 18.6vw, 360px); color: var(--pj-ink);
+}
+.pjh__word { display: flex; }
+.pjh__mask { display: inline-block; overflow: hidden; padding-bottom: 0.05em; }
+.pjh__ch {
+  display: inline-block; transform: translate3d(0, 108%, 0);
+  transition: transform 1100ms var(--pj-ease) calc(var(--i) * 55ms + 120ms);
+}
+.pjh.is-in .pjh__ch { transform: none; }
+.pjh__foot {
+  display: grid; gap: 12px; margin-top: clamp(18px, 3.5vh, 36px); padding-top: 18px;
+  border-top: 1px solid var(--pj-line);
+}
+/* two columns, the cue under the credit: the bottom-right corner belongs to the
+   site-wide chatbot trigger */
+@media (min-width: 1024px) {
+  .pjh__foot { grid-template-columns: 1.5fr 1fr; align-items: end; column-gap: 40px; row-gap: 8px; }
+  .pjh__statement { grid-row: 1 / span 2; }
+  .pjh__cue { grid-column: 2; }
+}
+.pjh__statement { margin: 0; max-width: 24ch; font-size: clamp(19px, 2vw, 30px); line-height: 1.25; }
+.pjh__sub { margin: 0; color: var(--pj-dim); font-size: 14px; line-height: 1.5; }
+.pjh__cue { display: inline-flex; align-items: center; gap: 12px; color: var(--pj-ink); text-decoration: none; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; min-height: 44px; }
+.pjh__cue-line { position: relative; width: 48px; height: 1px; background: var(--pj-line); overflow: hidden; }
+.pjh__cue-line::after { content: ""; position: absolute; inset: 0; background: #fff; transform: translateX(-100%); animation: pj-cue 2.4s var(--pj-ease) infinite; }
+@keyframes pj-cue { 60%, 100% { transform: translateX(100%); } }
+.pjh__cue:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+/* ═══ INDEX ═══════════════════════════════════════════════════════════════ */
+.pji { position: relative; padding: clamp(80px, 14vh, 170px) var(--pj-gut) clamp(70px, 12vh, 140px); }
+.pji__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--pj-line); }
+.pji__label { margin: 0; color: var(--pj-dim); }
+.pji__hint { margin: 0; color: var(--pj-faint); }
+.pji__list { list-style: none; margin: 0; padding: 0; }
+.pji__item { border-bottom: 1px solid var(--pj-line); }
+.pji__row {
+  position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 32px; align-items: center; gap: 24px;
+  padding: clamp(22px, 3.2vw, 46px) 0; color: inherit; text-decoration: none;
+  transition: opacity 500ms var(--pj-ease);
+}
+.pji__n { color: var(--pj-faint); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pji__name {
+  font-size: clamp(28px, 5.2vw, 96px); line-height: 0.95; letter-spacing: -0.03em; text-transform: uppercase;
+  transition: transform 700ms var(--pj-ease); overflow-wrap: anywhere;
+}
+.pji__kind { color: var(--pj-dim); white-space: nowrap; }
+.pji__go { display: grid; place-items: center; opacity: 0.4; transition: opacity 400ms, transform 600ms var(--pj-ease); }
+.pji__row::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: #fff;
+  transform: scaleX(0); transform-origin: left; transition: transform 800ms var(--pj-ease);
+}
+.pji.has-active .pji__row:not(.is-active) { opacity: 0.28; }
+.pji__row.is-active .pji__name { transform: translateX(18px); }
+.pji__row.is-active::after { transform: scaleX(1); }
+.pji__row.is-active .pji__go { opacity: 1; transform: translateX(4px); }
+.pji__row:focus { outline: none; }
+.pji__row:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
+/* touch-only inline still — display:none keeps a lazy image from loading */
+.pji__thumb { display: none; }
+/* stacked rows: every phone, and any window under 768px whatever the pointer */
+@media (hover: none), (pointer: coarse), (max-width: 767.98px) {
+  .pji__row {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n go" "name name" "kind kind" "thumb thumb";
+    gap: 8px 12px; padding: 26px 0 28px;
+  }
+  .pji__n { grid-area: n; } .pji__go { grid-area: go; opacity: 0.8; }
+  .pji__name { grid-area: name; } .pji__kind { grid-area: kind; }
+  .pji__thumb { grid-area: thumb; width: 100%; height: auto; aspect-ratio: 640 / 416; object-fit: cover; border-radius: 10px; margin-top: 12px; }
+}
+/* the inline still is for touch only — a narrow desktop window keeps the
+   cursor preview instead (and display:none keeps it from loading) */
+@media (hover: none), (pointer: coarse) {
+  .pji__thumb { display: block; }
+}
+/* the cursor-trailing preview (fine pointers) */
+.pji__preview {
+  --pv-w: clamp(240px, 22vw, 380px);
+  position: absolute; left: 0; top: 0; z-index: 2; width: var(--pv-w); aspect-ratio: 640 / 416;
+  margin: calc(var(--pv-w) / -3.077) 0 0 28px;
+  border-radius: 12px; overflow: hidden; pointer-events: none; opacity: 0;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.08);
+  transition: opacity 400ms var(--pj-ease);
+}
+.pji__preview.is-on { opacity: 1; }
+.pji__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.08); transition: opacity 500ms var(--pj-ease), transform 900ms var(--pj-ease); }
+.pji__still.is-active { opacity: 1; transform: none; }
+
+/* ═══ CHAPTER — base (flow + still): one finished column ═════════════════ */
+.pjc { position: relative; padding-top: clamp(64px, 10vh, 120px); }
+.pjc__stage { position: relative; padding: 0 var(--pj-gut); display: grid; gap: clamp(26px, 4vh, 44px); }
+.pjc__meta { display: flex; flex-direction: column; gap: 16px; container-type: inline-size; position: relative; z-index: 1; }
+.pjc__kicker { display: flex; align-items: center; gap: 12px; margin: 0; }
+.pjc__n { color: var(--pj-ink); }
+.pjc__of { color: var(--pj-faint); margin-left: -6px; }
+.pjc__rule { flex: none; width: 40px; height: 1px; background: rgb(255 255 255 / 0.3); }
+.pjc__kind { color: var(--pj-dim); letter-spacing: 0.18em; }
+.pjc__client {
+  margin: 0; font-weight: 400; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.03em;
+  font-size: clamp(34px, 8vw, 120px); color: var(--pj-ink);
+}
+/* longest word ("TECHNOLOGIES", 12 glyphs ≈ 7em) always fits its column */
+@supports (font-size: 1cqi) { .pjc__client { font-size: min(13cqi, 132px); } }
+.pjc__tagline { margin: 0; max-width: 28ch; font-size: clamp(18px, 1.9vw, 28px); line-height: 1.3; color: rgb(255 255 255 / 0.86); }
+/* the meta reveal — once, in reading order; transform + opacity only, so no
+   state of it can clip a glyph. Hidden only after mount (`is-armed`). */
+.pjc__meta > * { transition: opacity 900ms var(--pj-ease), transform 1100ms var(--pj-ease); }
+.pjc.is-armed:not(.is-in) .pjc__meta > * { opacity: 0; transform: translate3d(0, 22px, 0); }
+.pjc__meta > :nth-child(2) { transition-delay: 90ms; }
+.pjc__meta > :nth-child(3) { transition-delay: 180ms; transform-origin: left; }
+.pjc__meta > :nth-child(4) { transition-delay: 240ms; }
+.pjc__meta > :nth-child(5) { transition-delay: 320ms; }
+.pjc.is-armed:not(.is-in) .pjc__divider { transform: scaleX(0); }
+@media (prefers-reduced-motion: reduce) {
+  .pjc__meta > * { transition: none; }
+}
+/* hierarchy: index/category → TITLE → divider → tagline → description */
+.pjc__divider { display: block; width: 100%; max-width: 420px; height: 1px; background: rgb(255 255 255 / 0.18); }
+.pjc__summary { margin: 0; max-width: 46ch; font-size: clamp(14px, 1.05vw, 16px); line-height: 1.65; color: var(--pj-dim); }
+.pjc__box { position: relative; width: 100%; z-index: 1; }
+.pjc__drift { will-change: transform; }
+.pjc__caption, .pjc__backname { display: none; }
+
+/* the reel's frame (ProjectMedia) */
+.pjm { position: relative; perspective: 1400px; }
+.pjm__tilt { transform-style: preserve-3d; }
+.pjm__state { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--pj-faint); opacity: 0; transition: opacity 500ms var(--pj-ease); }
+.pjm.is-playing .pjm__state { opacity: 1; }
+.pjm__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: rgb(255 255 255 / 0.5); transition: background-color 400ms, box-shadow 400ms; }
+.pjm__dot.is-sound { background: #8fabff; box-shadow: 0 0 0 3px rgb(96 128 255 / 0.25); }
+.pjm__word { white-space: nowrap; }
+.pjm__track { position: relative; flex: 1; height: 1px; background: var(--pj-line); overflow: hidden; }
+.pjm__fill { position: absolute; inset: 0; background: rgb(255 255 255 / 0.7); transform-origin: left; transition: transform 300ms linear; }
+
+/* the shared player's controls are sized in rem for the homepage's vw-based
+   root; on this route's 12px root they would shrink by a quarter, so restate
+   them in px here */
+.pj .dxwk__play { padding: 14px; }
+.pj .dxwk__play-mark { gap: 8px; padding: 8px 13px; font-size: 10.5px; }
+.pj .dxwk__play.is-primary .dxwk__play-mark { padding: 13px 20px; font-size: 12px; }
+.pj .dxwk__fail { left: 14px; bottom: 14px; font-size: 12px; }
+@media (max-width: 767px) {
+  .pj .dxwk__play { padding: 10px; }
+  .pj .dxwk__play:not(.is-primary) .dxwk__play-mark { width: 36px; height: 36px; padding: 0; }
+}
+
+/* ═══ CHAPTER — rich (pinned) compositions ═══════════════════════════════ */
+@media (min-width: 1024px) {
+  /* the progress rail owns the first ~70px of the left edge on desktop */
+  .pj { --pj-gut: max(76px, 4.6vw); }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .pjc__stage { display: block; height: 100vh; padding: 0; }
+
+  /* EXPAND — reel centred at its final size; GSAP starts it at half, right */
+  .pjc--expand { --pj-fw: min(90vw, calc((100vh - 196px) * var(--pj-aspect))); }
+  .pjc--expand .pjc__meta {
+    position: absolute; left: var(--pj-gut); top: 0; bottom: 0; width: min(36vw, 600px);
+    justify-content: center;
+  }
+  .pjc--expand .pjc__box { position: absolute; top: 96px; left: calc(50% - var(--pj-fw) / 2); width: var(--pj-fw); }
+  .pjc--expand .pjc__caption {
+    display: flex; justify-content: space-between; gap: 16px; position: absolute; margin: 0;
+    left: calc(50% - var(--pj-fw) / 2); width: var(--pj-fw);
+    top: calc(96px + var(--pj-fw) / var(--pj-aspect) + 50px);
+    color: var(--pj-dim); padding-top: 12px; border-top: 1px solid var(--pj-line);
+  }
+
+  /* RISE — the name opens the chapter, then settles as a band above the reel.
+     Everything below is DERIVED, never nudged:
+       name size  from its own glyph count (--pj-chars, set by the component) so
+                  the line always fits the content width — Space Mono advances
+                  0.612em, tracked -0.045em → ≈0.58em a glyph, 0.6 for margin;
+       name top   below the fixed nav notch;
+       reel top   under the name's SETTLED band (size × line box × --pj-name-end);
+       reel width from the height left under that band, and capped so the meta
+                  column keeps at least 320px.
+     The name scales from its top-left corner, so its top never moves and its
+     bottom only rises — while the reel's mask only ever opens upward toward a
+     top edge that sits below the settled band. They cannot meet. */
+  .pjc--rise {
+    --pj-name-size: min(13vw, calc((100vw - 2 * var(--pj-gut)) / (var(--pj-chars, 12) * 0.6)));
+    --pj-name-top: 92px;
+    --pj-reel-top: calc(var(--pj-name-top) + var(--pj-name-size) * 0.8 * var(--pj-name-end, 0.5) + 28px);
+    --pj-rw: min(62vw, calc(100vw - 3 * var(--pj-gut) - 320px), calc((100vh - var(--pj-reel-top) - 64px) * var(--pj-aspect)));
+  }
+  .pjc--rise .pjc__backname {
+    display: block; position: absolute; left: var(--pj-gut); top: var(--pj-name-top); margin: 0; z-index: 0;
+    white-space: nowrap; text-transform: uppercase; letter-spacing: -0.045em;
+    /* 0.8 line box: Space Mono's cap glyphs sit inside it (cap top ≈ 0.08em in,
+       baseline ≈ 0.78em) — and nothing above this element clips anyway */
+    font-size: var(--pj-name-size); line-height: 0.8;
+    color: var(--pj-ink); transform-origin: 0 0; pointer-events: none;
+  }
+  .pjc--rise .pjc__box { position: absolute; left: var(--pj-gut); top: var(--pj-reel-top); width: var(--pj-rw); }
+  .pjc--rise .pjc__meta {
+    position: absolute; right: var(--pj-gut); top: var(--pj-reel-top);
+    width: calc(100vw - var(--pj-rw) - 3 * var(--pj-gut));
+  }
+  .pjc--rise .pjc__client { font-size: min(14cqi, 112px); }
+}
+
+/* ═══ NARRATIVE — the detail moment ══════════════════════════════════════ */
+.pjn { display: grid; gap: clamp(26px, 5vh, 56px); padding: clamp(72px, 14vh, 180px) var(--pj-gut) clamp(40px, 8vh, 96px); }
+@media (min-width: 1024px) {
+  .pjn { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); column-gap: 4vw; }
+  .pjn__label { grid-row: 1 / span 2; }
+}
+.pjn__label { display: flex; gap: 14px; margin: 0; color: var(--pj-dim); align-self: start; }
+.pjn__label-n { color: var(--pj-ink); }
+.pjn__scope { display: flex; flex-direction: column; margin: 0; container-type: inline-size; }
+.pjn__line {
+  display: block; font-size: clamp(26px, 5vw, 100px); line-height: 1; letter-spacing: -0.03em; text-transform: uppercase;
+}
+/* "INTERACTIVE EXPERIENCE", 22 glyphs ≈ 12.8em, always on one line */
+@supports (font-size: 1cqi) { .pjn__line { font-size: min(7.4cqi, 96px); } }
+.pjn__line:nth-child(2) { color: rgb(255 255 255 / 0.7); }
+.pjn__line:nth-child(3) { color: rgb(255 255 255 / 0.5); }
+.pjn__line:nth-child(4) { color: rgb(255 255 255 / 0.34); }
+.pjn__rest { max-width: 640px; }
+.pjn__spec { margin: 0; }
+.pjn__row { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid var(--pj-line); font-size: 14px; }
+.pjn__row:last-child { border-bottom: 1px solid var(--pj-line); }
+.pjn__row dt { color: var(--pj-faint); font-size: 11px; }
+.pjn__row dd { margin: 0; text-align: right; }
+
+/* ═══ TRANSITION — the page turn ═════════════════════════════════════════ */
+.pjt { position: relative; }
+.pjt__stage {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  min-height: 72vh; padding: 80px var(--pj-gut);
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) { .pjt__stage { height: 100vh; min-height: 0; } }
+.pjt__label { margin: 0 0 18px; color: var(--pj-dim); }
+.pjt__num {
+  display: flex; margin: 0; line-height: 1; letter-spacing: -0.06em; font-size: clamp(120px, 30vw, 460px);
+  color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.55);
+}
+.pjt__digit { display: inline-block; height: 1em; overflow: hidden; }
+.pjt__stack { display: flex; flex-direction: column; }
+.pjt__stack > span { display: block; height: 1em; }
+.pjt__next { margin: 18px 0 0; font-size: clamp(22px, 3.4vw, 54px); line-height: 1.05; letter-spacing: -0.02em; text-transform: uppercase; }
+.pjt__next-in { display: inline-block; }
+.pjt__kind { margin: 12px 0 0; color: var(--pj-dim); }
+
+/* ═══ CAPABILITY BRIDGE ══════════════════════════════════════════════════ */
+.pjb {
+  position: relative; display: grid; gap: 56px;
+  padding: clamp(100px, 16vh, 200px) var(--pj-gut); border-top: 1px solid var(--pj-line);
+}
+@media (min-width: 1024px) {
+  .pjb { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 6vw; align-items: start; }
+  .pjb__aside { position: sticky; top: 110px; }
+}
+.pjb__aside { container-type: inline-size; }
+.pjb__steps { display: flex; flex-direction: column; margin: 0; font-weight: 400; line-height: 0.98; letter-spacing: -0.03em; text-transform: uppercase; font-size: clamp(34px, 5.4vw, 96px); }
+@supports (font-size: 1cqi) { .pjb__steps { font-size: min(13cqi, 104px); } }
+.pjb__step { color: rgb(255 255 255 / 0.16); transition: color 800ms var(--pj-ease); }
+.pjb__step.is-on { color: var(--pj-ink); }
+.pjb__intro { display: grid; gap: 12px; max-width: 48ch; margin-top: 36px; }
+.pjb__eyebrow { margin: 0; color: var(--pj-dim); }
+.pjb__p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--pj-dim); }
+.pjb__link {
+  display: inline-flex; align-items: center; gap: 10px; width: fit-content; min-height: 44px; margin-top: 8px;
+  color: var(--pj-ink); text-decoration: none; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+  border-bottom: 1px solid rgb(255 255 255 / 0.3); transition: border-color 300ms;
+}
+.pjb__link:hover { border-color: #fff; }
+.pjb__link:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.pjb__system { position: relative; list-style: none; margin: 0; padding: 0 0 0 36px; }
+.pjb__bus { position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1px; background: var(--pj-line); }
+.pjb__bus-fill { position: absolute; inset: 0; background: linear-gradient(#fff, rgb(96 128 255)); transform-origin: top; transform: scaleY(0); }
+.pjb__node { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; padding: 22px 0 26px; border-bottom: 1px solid var(--pj-line); }
+.pjb__dot { position: absolute; left: -34px; top: 29px; width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.4); background: var(--pj-bg); transition: background-color 500ms, border-color 500ms, box-shadow 500ms; }
+.pjb__node.is-on .pjb__dot { background: #fff; border-color: #fff; box-shadow: 0 0 0 4px rgb(96 128 255 / 0.25); }
+.pjb__node-n { padding-top: 5px; font-size: 12px; color: var(--pj-faint); }
+.pjb__name { margin: 0; font-size: clamp(18px, 1.8vw, 26px); font-weight: 400; line-height: 1.2; opacity: 0.45; transition: opacity 600ms var(--pj-ease); }
+.pjb__node.is-on .pjb__name { opacity: 1; }
+.pjb__copy { grid-column: 2; margin: 8px 0 0; max-width: 52ch; font-size: 14px; line-height: 1.55; color: var(--pj-dim); }
+
+/* ═══ CTA ════════════════════════════════════════════════════════════════ */
+.pjk {
+  position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden;
+  padding: clamp(120px, 20vh, 240px) var(--pj-gut) clamp(90px, 14vh, 160px); container-type: inline-size;
+}
+.pjk__horizon {
+  position: absolute; left: var(--pj-gut); right: var(--pj-gut); top: clamp(56px, 9vh, 110px); height: 3px;
+  background-image: radial-gradient(circle, rgb(150 180 255 / 0.85) 1px, transparent 1.6px);
+  background-size: 15px 3px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
+.pjk__title { display: flex; flex-direction: column; margin: 0; font-weight: 400; line-height: 0.95; letter-spacing: -0.035em; text-transform: uppercase; font-size: clamp(36px, 8.4vw, 150px); }
+/* "WORTH BUILDING?" 15 glyphs ≈ 8.7em */
+@supports (font-size: 1cqi) { .pjk__title { font-size: min(10cqi, 150px); } }
+.pjk__line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.pjk__line-in { display: block; }
+.pjk__line:nth-child(2) { color: rgb(255 255 255 / 0.62); }
+.pjk__after { display: flex; flex-direction: column; align-items: center; gap: 28px; margin-top: 32px; }
+.pjk__sub { margin: 0; max-width: 52ch; font-size: clamp(15px, 1.3vw, 19px); line-height: 1.6; color: var(--pj-dim); }
+.pjk__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.pjk__btn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 26px;
+  font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+  color: var(--pj-ink); background: rgb(255 255 255 / 0.04);
+}
+.pjk__btn--primary { background: #ffffff; color: #000014; }
+.pjk__btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+/* ═══ RAIL (≥1024px) ═════════════════════════════════════════════════════ */
+.pjr { display: none; }
+@media (min-width: 1024px) {
+  .pjr {
+    display: flex; gap: 12px; position: fixed; left: 20px; top: 50%; z-index: 20; transform: translateY(-50%);
+    opacity: 0; visibility: hidden; transition: opacity 500ms var(--pj-ease), visibility 500ms;
+  }
+  .pjr.is-shown { opacity: 1; visibility: visible; }
+  .pjr__line { position: relative; width: 1px; height: 150px; background: var(--pj-line); }
+  .pjr__fill { position: absolute; inset: 0; background: #fff; transform-origin: top; transform: scaleY(0); }
+  .pjr__ticks { display: flex; flex-direction: column; justify-content: space-between; height: 150px; list-style: none; margin: 0; padding: 0; }
+  .pjr__tick { display: flex; align-items: center; gap: 10px; min-height: 24px; color: var(--pj-faint); text-decoration: none; font-size: 11px; transition: color 400ms; }
+  .pjr__tick.is-active { color: var(--pj-ink); }
+  .pjr__name { opacity: 0; transform: translateX(-6px); white-space: nowrap; transition: opacity 300ms, transform 400ms var(--pj-ease); }
+  .pjr__tick:hover .pjr__name, .pjr__tick:focus-visible .pjr__name { opacity: 1; transform: none; }
+  .pjr__tick:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+}
+
+/* ═══ REDUCED MOTION — the finished composition ══════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .pjh__ch { transform: none; transition: none; }
+  .pjh__cue-line::after { animation: none; transform: none; }
+  .pj__light, .pji__row, .pji__name, .pji__row::after, .pji__still, .pjb__step, .pjb__name, .pjb__dot, .pjm__fill { transition: none; }
+  .pjb__bus-fill { transform: none; }
+  .pji__row.is-active .pji__name { transform: none; }
+}

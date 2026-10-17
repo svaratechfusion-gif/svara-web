@@ -102,6 +102,10 @@ onMounted(() => {
   viewObserver.observe(root.value)
 })
 
+// For wrappers that decorate the player (the /projects progress line) — read
+// only; playback decisions stay with the arbiter.
+defineExpose({ video: el, engaged })
+
 onBeforeUnmount(() => {
   armObserver?.disconnect()
   viewObserver?.disconnect()
