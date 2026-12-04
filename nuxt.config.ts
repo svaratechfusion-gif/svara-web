@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { SITE_URL, ORGANIZATION_NAME, DEFAULT_LOGO } from "./lib/seo/site";
 import { COOKIE_POLICY_VERSION } from "./lib/content/cookies";
+import { founderCard } from "./lib/content/digital-cards";
 
 // ── GOOGLE CONSENT MODE v2 ────────────────────────────────────────────────
 // One inline script, emitted into <head> BEFORE the GTM loader, that does two
@@ -308,6 +309,14 @@ export default defineNuxtConfig({
     "/capabilities/think": { redirect: "/capabilities/understand" },
     "/capabilities/act": { redirect: "/capabilities/coordinate" },
     "/capabilities/learn": { redirect: "/capabilities/improve" },
+    "/connect": {
+      headers: { "X-Robots-Tag": "noindex, follow" },
+      robots: "noindex, follow",
+    },
+    "/connect/**": {
+      headers: { "X-Robots-Tag": "noindex, follow" },
+      robots: "noindex, follow",
+    },
 
     // ── PRODUCTION SECURITY HEADERS ────────────────────────────────────────
     // Applied to every route. Deliberately WITHOUT a Content-Security-Policy:
@@ -352,7 +361,8 @@ export default defineNuxtConfig({
     sources: ["/api/__sitemap__/urls"],
     // /lab/* are internal prototypes (Helios, Resonance). They stay reachable by
     // direct URL but must not be advertised to crawlers.
-    exclude: ["/lab/**"],
+    // The executive QR page is publicly reachable. Sitemap inclusion awaits indexing approval.
+    exclude: ["/lab/**", "/connect", "/connect/**"],
   },
   // The single canonical Organization node for the whole site. @nuxtjs/seo emits
   // this (plus WebSite and WebPage) into one @graph with stable @ids, so page
@@ -406,10 +416,10 @@ export default defineNuxtConfig({
         },
       ],
       sameAs: [
-        "https://www.linkedin.com/company/svaratechfusion",
+        founderCard.linkedin,
         "https://github.com/svaratechfusion",
         "https://x.com/svaratechfusion",
-        "https://instagram.com/svaratechfusion",
+        founderCard.instagram.url,
         "https://facebook.com/svaratechfusion",
         "https://discord.gg/svaratechfusion",
       ],

@@ -128,6 +128,8 @@ const errors = computed(() => ({
 const isValid = computed(() => !errors.value.name && !errors.value.email && !errors.value.message)
 
 const analytics = useAnalytics()
+const digitalCardAnalytics = useDigitalCardAnalytics()
+const route = useRoute()
 
 const FORMSUBMIT = 'https://formsubmit.co/ajax/contact@svaratechfusion.com'
 
@@ -135,6 +137,7 @@ async function submit() {
   attempted.value = true
   errorMsg.value = ''
   if (!isValid.value) return
+  const fromDigitalCard = route.query.from === 'digital_card'
   // Also the duplicate-submission guard: the button is :disabled on 'sending'.
   status.value = 'sending'
 
@@ -179,6 +182,7 @@ async function submit() {
     // The event records THAT a submission succeeded and which form it was.
     // No field value is passed — see app/composables/useAnalytics.ts.
     analytics.contactSubmit('contact', 'success')
+    if (fromDigitalCard) digitalCardAnalytics.track('project_enquiry_submit')
   }
   catch (e: unknown) {
     status.value = 'error'

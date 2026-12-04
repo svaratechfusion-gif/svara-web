@@ -28,10 +28,27 @@
  * CONSENT IS ALREADY HANDLED, ABOVE THIS LAYER. Consent Mode v2 defaults are in
  * the dataLayer before GTM loads (see nuxt.config), and useConsent signals
  * updates. Pushing an event while analytics_storage is denied is not a leak:
- * Google's own consent machinery withholds it. This layer therefore does not
- * gate pushes itself — doing so would silently drop events that consent later
- * grants, and would put the consent decision in two places.
+ * Google's own consent machinery handles the existing site events. The
+ * digital card also checks that same consent record before pushing its custom
+ * events, so the new measurement starts only after analytics opt-in.
  */
+
+import { digitalCardCampaign } from '~~/lib/content/digital-cards'
+
+export type DigitalCardEvent =
+  | 'digital_card_view'
+  | 'save_contact_click'
+  | 'call_click'
+  | 'email_click'
+  | 'whatsapp_click'
+  | 'website_click'
+  | 'instagram_click'
+  | 'linkedin_click'
+  | 'directions_click'
+  | 'share_contact_click'
+  | 'copy_contact_click'
+  | 'project_enquiry_click'
+  | 'project_enquiry_submit'
 
 /** Events this application is allowed to send. Adding one is a deliberate act. */
 export type SvaraEvent =
@@ -43,6 +60,7 @@ export type SvaraEvent =
   | 'division_view'
   | 'assistant_open'
   | 'assistant_message'
+  | DigitalCardEvent
 
 /**
  * Every payload field the site may send. Deliberately closed and deliberately
@@ -64,6 +82,9 @@ interface EventPayload {
   outcome?: 'success' | 'error'
   /** Ordinal of a message in a session — a count, not content. */
   index?: number
+  utm_source?: 'business_card'
+  utm_medium?: 'qr'
+  utm_campaign?: 'executive_networking'
 }
 
 interface DataLayerEntry extends EventPayload {
@@ -143,4 +164,22 @@ export function useAnalytics() {
       push({ event: 'assistant_message', index })
     },
   }
+}
+
+export function useDigitalCardAnalytics() {
+  const consent = useConsent()
+  const route = useRoute()
+  const enabled = computed(() => consent.allows('analytics'))
+
+  function track(event: DigitalCardEvent) {
+    if (!enabled.value) return
+    push({
+      event,
+      location: 'digital_card',
+      ...digitalCardCampaign(route.query),
+      ...(event === 'project_enquiry_submit' ? { form: 'contact', outcome: 'success' } : {}),
+    })
+  }
+
+  return { enabled, track }
 }

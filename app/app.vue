@@ -8,18 +8,18 @@
          NOT inside <ClientOnly>: a session cookie is read on the server so the overlay
          ships in the initial HTML and covers from first paint. Mounting it at hydration
          instead would flash the site, cover it, then reveal it again. -->
-    <BootSequence />
+    <BootSequence v-if="showDocumentBoot" />
 
     <!-- Scroll progress hairline. Pure CSS consumer of `--scroll-progress`, which
          scroll-motion.client.ts publishes from the site's single gsap.ticker. -->
-    <ClientOnly>
+    <ClientOnly v-if="!standaloneContactCard">
       <ScrollProgress />
     </ClientOnly>
 
     <!-- SVARA Intelligence Core — independent floating AI overlay (z-index 9999),
          layered ABOVE the entire site. Client-only so motion-v / window listeners
          never run during SSR. Does not touch any existing page/layout. -->
-    <ClientOnly>
+    <ClientOnly v-if="!standaloneContactCard">
       <SvaraChatbot />
     </ClientOnly>
 
@@ -31,10 +31,15 @@
 </template>
 
 <script setup lang="ts">
-import BootSequence from '~/components/boot/BootSequence.vue'
-import ScrollProgress from '~/components/scroll/ScrollProgress.vue'
-import SvaraChatbot from '~/components/chatbot/SvaraChatbot.vue'
 import SvaraConsent from '~/components/consent/SvaraConsent.vue'
+
+const BootSequence = defineAsyncComponent(() => import('~/components/boot/BootSequence.vue'))
+const ScrollProgress = defineAsyncComponent(() => import('~/components/scroll/ScrollProgress.vue'))
+const SvaraChatbot = defineAsyncComponent(() => import('~/components/chatbot/SvaraChatbot.vue'))
+
+const route = useRoute()
+const standaloneContactCard = computed(() => route.meta.standaloneContactCard === true)
+const showDocumentBoot = !standaloneContactCard.value
 // ENTITY ANCHOR — deliberately NOT emitted here. @nuxtjs/seo already publishes
 // Organization + WebSite + WebPage in one @graph with stable @ids, configured
 // from `schemaOrg.identity` in nuxt.config.ts. Emitting a second Organization
